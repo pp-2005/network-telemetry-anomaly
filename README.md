@@ -1,0 +1,166 @@
+# Network Telemetry Sentinel
+
+**Leakage-aware anomaly detection and fault triage for multimodal network telemetry.**
+
+A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
+
+> Status: v0.1 research prototype. Single site, 14 unseen test incidents, and a conservative operating point. See [Limitations](#limitations-and-what-i-would-do-next).
+
+![External-phase anomaly score timeline](reports/figures/timeline_external.png)
+
+## What it does
+
+1. **Detect** an incident from 54 telemetry features (CPU/memory/disk, interface rates, BGP/OSPF state, route changes).
+2. **Localize** the top-scoring device as a root-cause candidate and explain the alert with its largest robust deviations from the normal baseline.
+3. **Triage (experimental)** an incident window into a coarse fault family (`firewall`, `link`, `resource`, `routing`) using per-event deviation signatures.
+
+The primary model is a **per-device Isolation Forest trained only on normal minutes**, with causal EMA(5) smoothing and per-device percentile calibration. No ground-truth labels are used to fit the detector.
+
+## Dataset and leakage guardrails
+
+| | Phase 1 (fit / calibration) | Phase 2 (external holdout) |
+|---|---:|---:|
+| Period (UTC) | 2026-08-19 04:00 → 2026-09-02 04:00 | 2026-09-17 04:00 → 2026-09-24 04:00 |
+| Device-minutes | 181,291 | 90,720 |
+| Devices | 9 (2 BR, 2 CR, 1 FW, 3 service VMs, 1 traffic VM) | same topology |
+| Labelled incidents | 34 | 14 |
+| Modalities | `node_metrics`, `interface_metrics`, `routing_metrics` | same |
+
+- **Temporal holdout only:** train/calibrate on Phase 1, evaluate on later Phase 2. No random row split.
+- **Normal-only fitting:** rows inside labelled incidents plus a 3-minute recovery cooldown are excluded from training and calibration.
+- **No target leakage:** labels are used only for evaluation, not as model inputs. The external threshold is fixed from a pre-specified tail rate (`alpha = 5e-4`), not tuned on Phase 2.
+- **Operational metrics:** PR-AUC, event recall, false-alarm episodes per day, minute precision, detection latency, and top-1/top-3 root-cause accuracy.
+
+Raw benchmark data is **not committed** (large, and the upstream repository does not currently include an explicit LICENSE/CITATION file). `scripts/fetch_data.py` downloads a reproducible slice into gitignored `data/`.
+
+## Results
+
+Primary operating point: `Isolation Forest + EMA(5)`, alert when site score ≥ **0.9995**. Site score is the highest calibrated device percentile at that minute.
+
+| Metric | Phase 1 (calibration) | Phase 2 external |
+|---|---:|---:|
+| PR-AUC | 0.161 | **0.268** |
+| ROC-AUC | 0.657 | 0.730 |
+| Positive-minute base rate | 2.45% | 1.72% |
+| Event recall | 6 / 34 (17.6%) | **4 / 14 (28.6%)** |
+| False-alarm episodes / day | 2.21 | **1.31** |
+| Minute precision | 0.516 | 0.675 |
+| Mean / median detection latency | 2.97 / 2.60 min | 6.10 / 3.32 min |
+| Top-1 root-cause accuracy (detected events) | 66.7% | **100% (4/4)** |
+| Top-3 root-cause accuracy (detected events) | 83.3% | 100% (4/4) |
+
+External PR-AUC is about **15.6× the positive-minute base rate** (0.268 vs 0.0172). Among the 4 detected external incidents, the top-scoring device was the labelled root cause each time.
+
+**What was detected externally:** `bgp_session_down` on `br-2`, `process_pressure` on `service-vm-3`, a sustained `cpu_pressure` on `service-vm-1`, and `memory_pressure` on `service-vm-2`.
+
+**Per-family external recall:** resource 3/4, routing 1/2, link 0/6, firewall 0/2. The current three modalities mainly expose host-resource and control-plane faults; link delay/loss and firewall policy faults are often invisible in host counters. NetFlow aggregation is the next planned modality.
+
+![Model comparison](reports/figures/model_comparison.png)
+
+| Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
+|---|---|---:|---:|---:|---:|
+| Robust z top-3 baseline | Phase 1 calibration | 0.051 | 21/34 | 57.5 | 7.16 |
+| Robust z top-3 baseline | Phase 2 external | 0.028 | 6/14 | 57.5 | 5.15 |
+| Isolation Forest EMA(5) — **primary** | Phase 1 calibration | 0.161 | 6/34 | 2.21 | 2.97 |
+| Isolation Forest EMA(5) — **primary** | Phase 2 external | 0.268 | 4/14 | 1.31 | 6.10 |
+| Supervised HGB (experimental) | Phase 1 in-sample | 0.998 | 32/34 | 0.00 | 1.75 |
+| Supervised HGB (experimental) | Phase 1 time-block OOF | 0.133 | 7/34 | 2.36 | 5.29 |
+| Supervised HGB (experimental) | Phase 2 external | 0.528 | 6/14 | 3.65 | 0.95 |
+
+### Why the supervised model is not the headline
+
+A site-level HistGradientBoosting classifier hit PR-AUC 0.998 in-sample. Under 4-fold contiguous time-block cross-validation on Phase 1 it collapsed to 0.133. Its external PR-AUC of 0.528 is unstable rather than trustworthy. It is kept in the repo as a documented negative result: **always validate temporal models out-of-time before believing a high score.**
+
+The robust z baseline at the same percentile threshold fires far too often (57.5 false alarms/day) because many raw-signal z-scores are heavy-tailed. The lightly smoothed Isolation Forest is both more precise and more useful operationally.
+
+### Fault-family triage (experimental)
+
+ExtraTrees on 54 per-event maximum deviations: Phase 1 leave-one-event-out accuracy 55.9%, macro-F1 0.591; external accuracy 42.9% (equal to predicting the majority class), macro-F1 0.375. Only routing was cleanly separated externally; resource over-predicts. With 34 training events this is a demonstration of the pipeline, **not a reliable classifier**.
+
+## Quick start
+
+Requires Python 3.11+ (validated on Python 3.13, Windows).
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -e .
+
+# Download the benchmark slice (~452 MB + ~229 MB zipped; extract is a few GB).
+python scripts/fetch_data.py --phase 1 --site chengdu --part 1
+python scripts/fetch_data.py --phase 2 --site chengdu --part all
+
+python -m ntad.pipeline          # features -> train -> evaluate -> reports + artifacts
+python -m unittest discover -s tests -v
+```
+
+On Windows PowerShell, set `$env:PYTHONPATH='src'` if you run modules without installing the package. The pipeline downloads nothing itself; cached feature tables under `artifacts/` are reused when present. Use `python -m ntad.pipeline --rebuild-features` to force rebuilding from `data/ext/`.
+
+### Serve the API and dashboard
+
+```bash
+python -m uvicorn ntad.api:app --host 127.0.0.1 --port 8000
+python -m uvicorn ntad.dashboard:app --host 127.0.0.1 --port 8501
+```
+
+- Dashboard: <http://127.0.0.1:8501/> — external-phase replay, incident review with top deviating signals, model comparison, rejected experiment, caveats.
+- API docs: <http://127.0.0.1:8000/docs>
+- `GET /health`, `GET /api/v1/model`, `POST /api/v1/score`
+
+`POST /api/v1/score` accepts a batch of wide telemetry records (`timestamp`, `device`, optional `node_type`, plus feature values). Records are sorted per device and the detector's EMA is applied across the batch; send recent history per device for best fidelity. Missing feature cells are filled with zero and counted in the response. The response includes site score, alert flag, top device, per-device percentiles, and top deviating signals.
+
+Docker (build after running the pipeline; artifacts are mounted read-only):
+
+```bash
+docker compose up --build
+```
+
+This was validated with the local uvicorn servers; the Docker image was not built in the development sandbox.
+
+## Project layout
+
+```text
+network-telemetry-anomaly/
+├── scripts/fetch_data.py      # download + verify + safe extraction of the benchmark slice
+├── src/ntad/
+│   ├── features.py            # per-device-minute feature engineering (54 signals)
+│   ├── detectors.py           # robust z baseline + per-device Isolation Forest (EMA)
+│   ├── supervised.py          # experimental site-level HGB + time-block OOF
+│   ├── triage.py              # experimental fault-family classifier
+│   ├── evaluation.py          # incident/alert metrics, latency, false-alarm episodes
+│   ├── pipeline.py            # reproducible train/evaluate/report entry point
+│   ├── api.py                 # FastAPI scoring service
+│   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
+│   └── labels.py              # ground-truth event loader
+├── tests/                     # 11 unittest cases (features, detectors, metrics, API)
+├── reports/                   # metrics.json, CSVs, figures (generated by pipeline)
+├── docs/MODEL_CARD.md, docs/ROADMAP.md
+└── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
+```
+
+## Design notes
+
+- **Feature engineering:** duplicate device-minutes are averaged; interface counters are summed per device; cumulative counters (`carrier_changes`, route-change totals) are differenced so trees do not learn wall-clock trends. OSPF/BGP states become counts (peers up, full neighbors, low-uptime sessions, non-full neighbors).
+- **Why per-device models:** roles differ strongly (BR/CR speak BGP/OSPF; VMs do not). One forest per device learns role-specific normal behavior. Non-routing devices carry zeros for routing signals, with an explicit `has_routing_telemetry` flag.
+- **Explanation:** reported `top_signals` are the largest robust z-score deviations of the top device at first alert relative to the training-normal median/MAD. They are triage evidence, not causal attribution and not SHAP values.
+- **Evaluation:** a short 3-minute cooldown after a labelled incident ends is ignored for false-alarm counting (recovery tail) but never counted as a true positive. False alarms are clustered into episodes (gap ≤ 2 minutes).
+- **Raw data and license:** raw data stays outside git. The benchmark repository currently has no explicit LICENSE/CITATION file, so check terms with the upstream authors before redistributing data or using it commercially. The code license is not yet selected.
+
+## Limitations and what I would do next
+
+- Single site (Chengdu) and only 14 external incidents; confidence intervals are wide. Multi-site validation is required before any generalization claim.
+- Recall is low (4/14 external) and zero for link/firewall families at the conservative threshold. Lowering `alpha` to 0.002 raises external recall to 5/14 but also raises false alarms to 12.3/day — see the alpha ablation in `reports/metrics.json`.
+- NetFlow aggregates, service KPIs, and topology-graph context are not yet included; they are the most likely signal source for link and firewall faults.
+- The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
+- An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
+
+## Resume bullets (measured, not aspirational)
+
+- Built a leakage-aware network telemetry anomaly detection pipeline on the AIOps 2026 benchmark: engineered 54 host/interface/routing signals across 181k device-minutes, trained per-device Isolation Forests on normal data only, and evaluated on a later unseen phase.
+- Achieved external PR-AUC 0.268 vs 0.0172 base rate, detected 4/14 incidents at 1.31 false alarms/day, mean detection latency 6.1 minutes, and identified the labelled root-cause device as top-1 for all 4 detected incidents.
+- Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), shipped a reproducible FastAPI scoring service and dashboard with unit-test coverage and ablation-backed limitations.
+
+## Citation
+
+Dataset: AIOps 2026 Benchmark, `RyanQT7/AIOps-2026-Benchmark` — <https://github.com/RyanQT7/AIOps-2026-Benchmark> (source data and label provenance belong to the benchmark authors).

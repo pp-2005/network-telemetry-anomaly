@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Raw benchmark data: large and not redistributed (upstream license unclear).
+data/
+
+# Trained artifacts / local reports cache
+artifacts/
+reports/*.joblib
+reports/*.png.tmp
+
+# Local environment
+.env
+.DS_Store
+Thumbs.db

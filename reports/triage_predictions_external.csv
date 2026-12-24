@@ -1,0 +1,15 @@
+event_id,start,true_major,pred_major,subcategory,root_cause,correct
+groundtruth_0917040000_0924040000_9,2026-09-17T12:57:29,routing,routing,wrong_static_route,chengdu-cr-2,True
+groundtruth_0917040000_0924040000_11,2026-09-17T15:12:20,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_18,2026-09-17T23:03:30,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_24,2026-09-18T04:35:49,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_26,2026-09-18T10:40:12,routing,routing,bgp_session_down,chengdu-br-2,True
+groundtruth_0917040000_0924040000_38,2026-09-18T22:43:39,resource,resource,process_pressure,chengdu-service-vm-3,True
+groundtruth_0917040000_0924040000_45,2026-09-19T02:48:12,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_48,2026-09-19T04:48:10,firewall,resource,rate_limit,chengdu-fw,False
+groundtruth_0917040000_0924040000_53,2026-09-19T15:04:17,resource,resource,cpu_pressure,chengdu-service-vm-1,True
+groundtruth_0917040000_0924040000_54,2026-09-19T16:04:43,resource,resource,cpu_pressure,chengdu-service-vm-1,True
+groundtruth_0917040000_0924040000_56,2026-09-20T06:55:00,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_94,2026-09-22T05:47:59,firewall,resource,cpu_pressure,chengdu-fw,False
+groundtruth_0917040000_0924040000_96,2026-09-22T06:34:26,link,resource,delay,chengdu-traffic-vm,False
+groundtruth_0917040000_0924040000_106,2026-09-22T15:03:03,resource,resource,memory_pressure,chengdu-service-vm-2,True

@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+data
+artifacts
+reports
+docs
+tests
+scripts
+__pycache__
+*.pyc
+*.log
+.pytest_cache
