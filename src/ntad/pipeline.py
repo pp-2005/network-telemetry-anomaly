@@ -12,10 +12,11 @@ import numpy as np
 import pandas as pd
 
 from . import __version__
+from .ablation import ablation_rows, run_netflow_ablation
 from .config import ARTIFACTS_DIR, RANDOM_STATE, REPORTS_DIR, ROOT
 from .detectors import IsolationForestDetector, RobustDetector
 from .evaluation import evaluate_scores
-from .features import build_phase_features, feature_columns
+from .features import NETFLOW_FEATURES, build_phase_features, feature_columns
 from .labels import FaultEvent, load_events
 from .supervised import SupervisedSiteDetector, time_block_oof_proba
 from .triage import evaluate_triage
@@ -58,8 +59,12 @@ def load_or_build_features(phase: int, site: str, rebuild: bool = False) -> pd.D
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     cache = ARTIFACTS_DIR / f"features_phase{phase}_{site}.parquet"
     if cache.exists() and not rebuild:
-        _log(f"loading cached features {cache.name}")
-        return pd.read_parquet(cache)
+        cached = pd.read_parquet(cache)
+        missing = [c for c in NETFLOW_FEATURES if c not in cached.columns]
+        if not missing:
+            _log(f"loading cached features {cache.name}")
+            return cached
+        _log(f"cached {cache.name} lacks {len(missing)} NetFlow columns; rebuilding")
     _log(f"building features for phase {phase} / {site}")
     t0 = time.time()
     df = build_phase_features(phase, site)
@@ -134,10 +139,15 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
     started = time.time()
     train_df = load_or_build_features(train_phase, site, rebuild_features)
     test_df = load_or_build_features(test_phase, site, rebuild_features)
-    features = feature_columns(train_df)
+    all_features = feature_columns(train_df)
+    features = [c for c in all_features if c not in NETFLOW_FEATURES]
+    netflow_features = [c for c in all_features if c in NETFLOW_FEATURES]
     train_events = load_events(train_phase, site)
     test_events = load_events(test_phase, site)
-    _log(f"train rows={len(train_df):,} events={len(train_events)} features={len(features)}; test rows={len(test_df):,} events={len(test_events)}")
+    _log(
+        f"train rows={len(train_df):,} events={len(train_events)} features={len(all_features)} "
+        f"(primary={len(features)}, netflow={len(netflow_features)}); test rows={len(test_df):,} events={len(test_events)}"
+    )
 
     normal_mask = clean_normal_mask(train_df, train_events)
     _log(f"normal training rows={int(normal_mask.sum()):,} ({normal_mask.mean():.1%})")
@@ -187,6 +197,14 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
     t0 = time.time()
     triage_result = evaluate_triage(train_df, train_events, test_df, test_events, robust)
     _log(f"triage evaluation done in {time.time() - t0:.1f}s")
+
+    # --- NetFlow modality ablation (exploratory: primary model stays frozen) ---
+    t0 = time.time()
+    ablation = run_netflow_ablation(
+        train_df, test_df, train_events, test_events, features,
+        alpha=PRIMARY_ALPHA, cooldown_min=POST_COOLDOWN_MIN, ema_span=IF_EMA_SPAN, random_state=RANDOM_STATE,
+    )
+    _log(f"NetFlow ablation done in {time.time() - t0:.1f}s")
 
     # --- Primary operating point: Isolation Forest + EMA, conservative tail ---
     primary_name = "isolation_forest_ema5"
@@ -270,8 +288,9 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
             "train_events": len(train_events), "test_events": len(test_events),
             "train_majors": {k: int(v) for k, v in pd.Series([e.major for e in train_events]).value_counts().items()},
             "test_majors": {k: int(v) for k, v in pd.Series([e.major for e in test_events]).value_counts().items()},
-            "features": len(features), "modalities": ["node_metrics", "interface_metrics", "routing_metrics"],
-            "excluded_for_now": ["netflow (raw volume is ~6GB for train phase; planned next milestone)"],
+            "features": len(all_features), "primary_features": len(features), "netflow_features": len(netflow_features),
+            "modalities": ["node_metrics", "interface_metrics", "routing_metrics", "netflow_aggregates"],
+            "excluded_for_now": ["service KPIs", "raw per-flow records (aggregated to device-minute features only)"],
             "split": "strictly temporal: train/calibrate on Phase 1 (Aug 19 - Sep 2), external holdout Phase 2 (Sep 17 - Sep 24)",
         },
         "primary": {
@@ -283,10 +302,13 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
         "benchmark": benchmark,
         "supervised_experiment": supervised_experiment,
         "triage": triage_result,
+        "netflow_ablation": ablation,
         "comparison": comparison,
     }
     _write_json(REPORTS_DIR / "metrics.json", metrics_payload)
-    _write_json(ARTIFACTS_DIR / "feature_columns.json", features)
+    _write_json(ARTIFACTS_DIR / "feature_columns.json", all_features)
+    ablation_table = pd.DataFrame(ablation_rows(ablation))
+    ablation_table.to_csv(REPORTS_DIR / "netflow_ablation.csv", index=False)
 
     # --- Dashboard payload ---
     dashboard_payload = {
@@ -320,7 +342,8 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
         },
         "caveats": [
             "Single site (Chengdu); external phase has only 14 labelled incidents and ~7 days.",
-            "Modalities omitted in v0.1: raw NetFlow aggregates and application/service KPIs; link/firewall faults are underrepresented in host metrics.",
+            "NetFlow aggregates were added experimentally (volume, mix, flow duration); external link recall only rises 0/6 -> 1/6 with duration shares, firewall stays 0/2, and the primary model remains the 54-feature v0.1 model. See docs/NETFLOW_ABLATION.md.",
+            "Service KPI telemetry is still omitted; link/firewall faults remain underrepresented in host metrics.",
             "Fault-family triage uses only 34 training events and is exploratory, not production-ready.",
             "Upstream benchmark repository has no explicit LICENSE/CITATION file; do not redistribute raw data.",
         ],

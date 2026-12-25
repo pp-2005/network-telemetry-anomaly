@@ -4,13 +4,13 @@
 
 A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
 
-> Status: v0.1 research prototype. Single site, 14 unseen test incidents, and a conservative operating point. See [Limitations](#limitations-and-what-i-would-do-next).
+> Status: v0.2 research prototype. The primary 54-feature detector is unchanged from v0.1; a 32-feature NetFlow aggregate block was added and evaluated in a temporal ablation. Single site, 14 unseen test incidents, and a conservative operating point. See [Limitations](#limitations-and-what-i-would-do-next).
 
 ![External-phase anomaly score timeline](reports/figures/timeline_external.png)
 
 ## What it does
 
-1. **Detect** an incident from 54 telemetry features (CPU/memory/disk, interface rates, BGP/OSPF state, route changes).
+1. **Detect** an incident from 54 primary telemetry features (CPU/memory/disk, interface rates, BGP/OSPF state, route changes). A 32-feature NetFlow aggregate block (volumes, interface/protocol/port mix, flow-duration shares) is also engineered for the v0.2 ablation.
 2. **Localize** the top-scoring device as a root-cause candidate and explain the alert with its largest robust deviations from the normal baseline.
 3. **Triage (experimental)** an incident window into a coarse fault family (`firewall`, `link`, `resource`, `routing`) using per-event deviation signatures.
 
@@ -24,12 +24,13 @@ The primary model is a **per-device Isolation Forest trained only on normal minu
 | Device-minutes | 181,291 | 90,720 |
 | Devices | 9 (2 BR, 2 CR, 1 FW, 3 service VMs, 1 traffic VM) | same topology |
 | Labelled incidents | 34 | 14 |
-| Modalities | `node_metrics`, `interface_metrics`, `routing_metrics` | same |
+| Modalities | `node_metrics`, `interface_metrics`, `routing_metrics` | same + `netflow_5tuple_minute` aggregates (experimental) |
 
 - **Temporal holdout only:** train/calibrate on Phase 1, evaluate on later Phase 2. No random row split.
 - **Normal-only fitting:** rows inside labelled incidents plus a 3-minute recovery cooldown are excluded from training and calibration.
 - **No target leakage:** labels are used only for evaluation, not as model inputs. The external threshold is fixed from a pre-specified tail rate (`alpha = 5e-4`), not tuned on Phase 2.
 - **Operational metrics:** PR-AUC, event recall, false-alarm episodes per day, minute precision, detection latency, and top-1/top-3 root-cause accuracy.
+- **NetFlow ablation (v0.2):** the raw NetFlow table adds 44.1M five-tuple-minute rows across both phases (29.4M Phase 1, 14.7M Phase 2). It is streamed in chunks into 32 device-minute features for the four collector routers; the primary model stays frozen while the added block is evaluated separately.
 
 Raw benchmark data is **not committed** (large, and the upstream repository does not currently include an explicit LICENSE/CITATION file). `scripts/fetch_data.py` downloads a reproducible slice into gitignored `data/`.
 
@@ -53,7 +54,19 @@ External PR-AUC is about **15.6× the positive-minute base rate** (0.268 vs 0.01
 
 **What was detected externally:** `bgp_session_down` on `br-2`, `process_pressure` on `service-vm-3`, a sustained `cpu_pressure` on `service-vm-1`, and `memory_pressure` on `service-vm-2`.
 
-**Per-family external recall:** resource 3/4, routing 1/2, link 0/6, firewall 0/2. The current three modalities mainly expose host-resource and control-plane faults; link delay/loss and firewall policy faults are often invisible in host counters. NetFlow aggregation is the next planned modality.
+**Per-family external recall:** resource 3/4, routing 1/2, link 0/6, firewall 0/2. The current three modalities mainly expose host-resource and control-plane faults; link delay/loss and firewall policy faults are often invisible in host counters. NetFlow aggregation was the next planned modality and is evaluated below.
+
+### NetFlow aggregate ablation (v0.2, experimental)
+
+We added 32 NetFlow features (8 volume, 16 traffic-mix, 8 flow-duration) and kept the detector, EMA span 5, percentile calibration and `alpha = 5e-4` threshold fixed. Full tables and definitions are in [docs/NETFLOW_ABLATION.md](docs/NETFLOW_ABLATION.md), with machine-readable results in `reports/netflow_ablation.csv`.
+
+| Variant | Features | Phase 1 PR-AUC | Phase 1 link / firewall / events | External PR-AUC | External link / firewall / events | External FP/day |
+|---|---:|---:|---|---:|---|---:|
+| Baseline (primary, frozen) | 54 | 0.161 | 0/11, 0/8, 6/34 | **0.268** | 0/6, 0/2, 4/14 | 1.31 |
+| + NetFlow duration shares (2) | 56 | 0.177 | 1/11, 0/8, 7/34 | 0.279 | **1/6**, 0/2, 4/14 | 1.17 |
+| + NetFlow volume + mix + duration (32) | 86 | 0.181 | 0/11, 2/8, 9/34 | 0.206 | 0/6, 0/2, 3/14 | 0.44 |
+
+**Answer to the v0.2 question:** firewall recall did **not** improve externally (0/2 in every variant). Link recall improved by exactly **one** external incident (0/6 -> 1/6) only with the two flow-duration share features; the full 32-feature NetFlow block caught no external link or firewall event and reduced overall external events from 4/14 to 3/14 (losing the routing detection). The duration-share variant also loses external routing recall (1/2 -> 0/2), so the primary model stays the 54-feature v0.1 model and the single-event link gain is treated as exploratory.
 
 ![Model comparison](reports/figures/model_comparison.png)
 
@@ -95,7 +108,7 @@ python -m ntad.pipeline          # features -> train -> evaluate -> reports + ar
 python -m unittest discover -s tests -v
 ```
 
-On Windows PowerShell, set `$env:PYTHONPATH='src'` if you run modules without installing the package. The pipeline downloads nothing itself; cached feature tables under `artifacts/` are reused when present. Use `python -m ntad.pipeline --rebuild-features` to force rebuilding from `data/ext/`.
+On Windows PowerShell, set `$env:PYTHONPATH='src'` if you run modules without installing the package. The pipeline downloads nothing itself; cached feature tables under `artifacts/` are reused when present. Old cached feature tables without the NetFlow columns are rebuilt automatically. Use `python -m ntad.pipeline --rebuild-features` to force rebuilding from `data/ext/`; this streams the multi-GB NetFlow CSVs in chunks and takes several minutes.
 
 ### Serve the API and dashboard
 
@@ -124,7 +137,8 @@ This was validated with the local uvicorn servers; the Docker image was not buil
 network-telemetry-anomaly/
 ├── scripts/fetch_data.py      # download + verify + safe extraction of the benchmark slice
 ├── src/ntad/
-│   ├── features.py            # per-device-minute feature engineering (54 signals)
+│   ├── features.py            # per-device-minute feature engineering (54 primary + 32 NetFlow signals)
+│   ├── ablation.py            # fixed-threshold NetFlow modality ablation
 │   ├── detectors.py           # robust z baseline + per-device Isolation Forest (EMA)
 │   ├── supervised.py          # experimental site-level HGB + time-block OOF
 │   ├── triage.py              # experimental fault-family classifier
@@ -133,15 +147,15 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 11 unittest cases (features, detectors, metrics, API)
-├── reports/                   # metrics.json, CSVs, figures (generated by pipeline)
-├── docs/MODEL_CARD.md, docs/ROADMAP.md
+├── tests/                     # 13 unittest cases (features, detectors, metrics, API, NetFlow aggregates)
+├── reports/                   # metrics.json, netflow_ablation.csv, CSVs, figures (generated by pipeline)
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
 ## Design notes
 
-- **Feature engineering:** duplicate device-minutes are averaged; interface counters are summed per device; cumulative counters (`carrier_changes`, route-change totals) are differenced so trees do not learn wall-clock trends. OSPF/BGP states become counts (peers up, full neighbors, low-uptime sessions, non-full neighbors).
+- **Feature engineering:** duplicate device-minutes are averaged; interface counters are summed per device; cumulative counters (`carrier_changes`, route-change totals) are differenced so trees do not learn wall-clock trends. OSPF/BGP states become counts (peers up, full neighbors, low-uptime sessions, non-full neighbors). NetFlow five-tuple-minute rows are streamed in chunks and aggregated to per-device-minute volume, interface/protocol/port mix, flow-record and flow-duration features for collector routers.
 - **Why per-device models:** roles differ strongly (BR/CR speak BGP/OSPF; VMs do not). One forest per device learns role-specific normal behavior. Non-routing devices carry zeros for routing signals, with an explicit `has_routing_telemetry` flag.
 - **Explanation:** reported `top_signals` are the largest robust z-score deviations of the top device at first alert relative to the training-normal median/MAD. They are triage evidence, not causal attribution and not SHAP values.
 - **Evaluation:** a short 3-minute cooldown after a labelled incident ends is ignored for false-alarm counting (recovery tail) but never counted as a true positive. False alarms are clustered into episodes (gap ≤ 2 minutes).
@@ -151,7 +165,7 @@ network-telemetry-anomaly/
 
 - Single site (Chengdu) and only 14 external incidents; confidence intervals are wide. Multi-site validation is required before any generalization claim.
 - Recall is low (4/14 external) and zero for link/firewall families at the conservative threshold. Lowering `alpha` to 0.002 raises external recall to 5/14 but also raises false alarms to 12.3/day — see the alpha ablation in `reports/metrics.json`.
-- NetFlow aggregates, service KPIs, and topology-graph context are not yet included; they are the most likely signal source for link and firewall faults.
+- NetFlow aggregates were tested in v0.2 but did not reliably close the link/firewall gap: external link recall moved 0/6 -> 1/6 only with two flow-duration shares, firewall stayed 0/2, and the full 32-feature block lost an external routing event. Service KPIs and topology-graph context remain untested and are the most likely next signal sources.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
@@ -159,7 +173,7 @@ network-telemetry-anomaly/
 
 - Built a leakage-aware network telemetry anomaly detection pipeline on the AIOps 2026 benchmark: engineered 54 host/interface/routing signals across 181k device-minutes, trained per-device Isolation Forests on normal data only, and evaluated on a later unseen phase.
 - Achieved external PR-AUC 0.268 vs 0.0172 base rate, detected 4/14 incidents at 1.31 false alarms/day, mean detection latency 6.1 minutes, and identified the labelled root-cause device as top-1 for all 4 detected incidents.
-- Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), shipped a reproducible FastAPI scoring service and dashboard with unit-test coverage and ablation-backed limitations.
+- Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), ran a fixed-threshold NetFlow ablation showing only a 1-event external link gain (0/6 → 1/6) and no firewall gain (0/2), and shipped a reproducible FastAPI scoring service and dashboard with unit-test coverage.
 
 ## Citation
 

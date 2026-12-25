@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import EXT_DIR, META_COLUMNS
+from .config import EXT_DIR, META_COLUMNS, REFERENCE_DIR
 
 NODE_NUMERIC = [
     "cpu_usage",
@@ -34,6 +34,182 @@ IFACE_RATES = [
     "rx_error_rate",
     "tx_error_rate",
 ]
+
+# NetFlow aggregate feature names (volumes + traffic mix). All are additive
+# per-minute aggregates except for ratio features derived from those sums.
+NETFLOW_PORTS = (80, 1053, 8080, 179, 5201)
+NETFLOW_VOLUME_FEATURES = [
+    "nf_log_bytes",
+    "nf_log_packets",
+    "nf_log_rows",
+    "nf_log_flow_records",
+    "nf_log_bytes_per_packet",
+    "nf_log_bytes_per_row",
+    "nf_log_packets_per_row",
+    "nf_records_per_row",
+]
+NETFLOW_MIX_FEATURES = [
+    "nf_ens4_bytes_share",
+    "nf_ens4_rows_share",
+    "nf_tcp_bytes_share",
+    "nf_udp_bytes_share",
+    "nf_tcp_rows_share",
+    *[c for port in NETFLOW_PORTS for c in (f"nf_dport{port}_bytes_share", f"nf_log_dport{port}_bytes")],
+    "nf_multi_record_share",
+]
+NETFLOW_DURATION_FEATURES = [
+    "nf_log_dur_mean_ms",
+    "nf_log_dur_max_ms",
+    "nf_gt100ms_share",
+    "nf_gt500ms_share",
+    "nf_long_flow_1s_share",
+    "nf_long_flow_10s_share",
+    "nf_log_long_flows_1s",
+    "nf_log_long_flows_10s",
+]
+# The two duration shares that carry most of the link-delay signal in ablation.
+NETFLOW_DURATION_SHARE_FEATURES = ["nf_gt100ms_share", "nf_gt500ms_share"]
+NETFLOW_FEATURES = [*NETFLOW_VOLUME_FEATURES, *NETFLOW_MIX_FEATURES, *NETFLOW_DURATION_FEATURES]
+
+NETFLOW_USECOLS = [
+    "minute_utc",
+    "node_key",
+    "interface_id",
+    "protocol",
+    "dst_port",
+    "packets",
+    "bytes",
+    "flow_record_count",
+    "first_seen",
+    "last_seen",
+]
+NETFLOW_CHUNK_ROWS = 1_000_000
+
+
+def _netflow_node_mapping(site: str) -> dict[str, str]:
+    """Map short NetFlow node keys (br1) to node-metric names (br-1)."""
+    path = REFERENCE_DIR / "metadata__nodes.csv"
+    if not path.exists():
+        return {}
+    try:
+        meta = pd.read_csv(path, usecols=["region_code", "netflow_node_key", "device_role"])
+    except (ValueError, KeyError, OSError):
+        return {}
+    part = meta[(meta["region_code"] == site) & meta["netflow_node_key"].notna() & meta["device_role"].notna()]
+    return {str(k): str(v) for k, v in zip(part["netflow_node_key"], part["device_role"])}
+
+
+def _netflow_agg_chunk(chunk: pd.DataFrame, node_map: dict[str, str]) -> pd.DataFrame:
+    minute = pd.to_datetime(chunk["minute_utc"].astype(str).str.slice(0, 16), format="%Y-%m-%d %H:%M")
+    raw_node = chunk["node_key"].astype(str)
+    node = raw_node.map(node_map)
+    if node.isna().any():
+        node = node.fillna(raw_node.str.replace(r"^(br|cr)(\d+)$", r"\1-\2", regex=True))
+    iface = chunk["interface_id"].astype(str).to_numpy()
+    proto = chunk["protocol"].to_numpy()
+    dport = chunk["dst_port"].to_numpy()
+    b = chunk["bytes"].to_numpy(dtype=np.int64)
+    p = chunk["packets"].to_numpy(dtype=np.int64)
+    rec = chunk["flow_record_count"].to_numpy(dtype=np.int64)
+    try:
+        first = pd.to_datetime(chunk["first_seen"], format="%Y-%m-%d %H:%M:%S.%f")
+        last = pd.to_datetime(chunk["last_seen"], format="%Y-%m-%d %H:%M:%S.%f")
+    except ValueError:
+        first = pd.to_datetime(chunk["first_seen"], format="mixed")
+        last = pd.to_datetime(chunk["last_seen"], format="mixed")
+    duration_ms = ((last - first).dt.total_seconds() * 1000.0).clip(lower=0.0).to_numpy(dtype=np.float64)
+    ens4 = iface == "ens4"
+    tcp = proto == 6
+    udp = proto == 17
+    cols: dict[str, np.ndarray] = {
+        "rows": np.ones(len(chunk), dtype=np.int64),
+        "bytes": b,
+        "packets": p,
+        "records": rec,
+        "ens4_rows": ens4.astype(np.int64),
+        "ens4_bytes": np.where(ens4, b, 0),
+        "tcp_rows": tcp.astype(np.int64),
+        "tcp_bytes": np.where(tcp, b, 0),
+        "udp_bytes": np.where(udp, b, 0),
+        "multi_record_rows": (rec >= 2).astype(np.int64),
+        "dur_sum_ms": duration_ms,
+        "dur_max_ms": duration_ms,
+        "gt100": (duration_ms > 100.0).astype(np.int64),
+        "gt500": (duration_ms > 500.0).astype(np.int64),
+        "gt1s": (duration_ms > 1000.0).astype(np.int64),
+        "gt10s": (duration_ms > 10000.0).astype(np.int64),
+    }
+    for port in NETFLOW_PORTS:
+        cols[f"dport_{port}_bytes"] = np.where(dport == port, b, 0)
+    work = pd.concat(
+        [pd.DataFrame({"timestamp": minute.to_numpy(), "node": node.to_numpy()}), pd.DataFrame(cols)],
+        axis=1,
+    )
+    sums = work.drop(columns=["dur_max_ms"]).groupby(["timestamp", "node"], observed=True, sort=False).sum(numeric_only=True).reset_index()
+    maxes = work.groupby(["timestamp", "node"], observed=True, sort=False)["dur_max_ms"].max().reset_index()
+    return sums.merge(maxes, on=["timestamp", "node"], how="left", validate="one_to_one")
+
+
+def _netflow_derived(raw: pd.DataFrame) -> pd.DataFrame:
+    """Turn additive device-minute NetFlow sums into model features."""
+    b = raw["bytes"].astype(float)
+    p = raw["packets"].astype(float)
+    r = raw["rows"].astype(float)
+    rec = raw["records"].astype(float)
+    out = pd.DataFrame({"timestamp": raw["timestamp"].to_numpy(), "node": raw["node"].to_numpy()})
+    out["nf_log_bytes"] = np.log1p(b)
+    out["nf_log_packets"] = np.log1p(p)
+    out["nf_log_rows"] = np.log1p(r)
+    out["nf_log_flow_records"] = np.log1p(rec)
+    out["nf_log_bytes_per_packet"] = np.log1p(b / (p + 1.0))
+    out["nf_log_bytes_per_row"] = np.log1p(b / (r + 1.0))
+    out["nf_log_packets_per_row"] = np.log1p(p / (r + 1.0))
+    out["nf_records_per_row"] = rec / (r + 1.0)
+    out["nf_ens4_bytes_share"] = raw["ens4_bytes"].astype(float) / (b + 1.0)
+    out["nf_ens4_rows_share"] = raw["ens4_rows"].astype(float) / (r + 1.0)
+    out["nf_tcp_bytes_share"] = raw["tcp_bytes"].astype(float) / (b + 1.0)
+    out["nf_udp_bytes_share"] = raw["udp_bytes"].astype(float) / (b + 1.0)
+    out["nf_tcp_rows_share"] = raw["tcp_rows"].astype(float) / (r + 1.0)
+    for port in NETFLOW_PORTS:
+        port_bytes = raw[f"dport_{port}_bytes"].astype(float)
+        out[f"nf_dport{port}_bytes_share"] = port_bytes / (b + 1.0)
+        out[f"nf_log_dport{port}_bytes"] = np.log1p(port_bytes)
+    out["nf_multi_record_share"] = raw["multi_record_rows"].astype(float) / (r + 1.0)
+    out["nf_log_dur_mean_ms"] = np.log1p(raw["dur_sum_ms"].astype(float) / (r + 1.0))
+    out["nf_log_dur_max_ms"] = np.log1p(raw["dur_max_ms"].astype(float))
+    out["nf_gt100ms_share"] = raw["gt100"].astype(float) / (r + 1.0)
+    out["nf_gt500ms_share"] = raw["gt500"].astype(float) / (r + 1.0)
+    out["nf_long_flow_1s_share"] = raw["gt1s"].astype(float) / (r + 1.0)
+    out["nf_long_flow_10s_share"] = raw["gt10s"].astype(float) / (r + 1.0)
+    out["nf_log_long_flows_1s"] = np.log1p(raw["gt1s"].astype(float))
+    out["nf_log_long_flows_10s"] = np.log1p(raw["gt10s"].astype(float))
+    return out[["timestamp", "node", *NETFLOW_FEATURES]]
+
+
+def _read_netflow(directory: Path, site: str) -> pd.DataFrame | None:
+    """Stream NetFlow 5-tuple-minute CSVs into additive per-device-minute sums."""
+    files = sorted(directory.glob("netflow_*.csv"))
+    if not files:
+        return None
+    node_map = _netflow_node_mapping(site)
+    partials: list[pd.DataFrame] = []
+    for path in files:
+        reader = pd.read_csv(
+            path,
+            usecols=NETFLOW_USECOLS,
+            chunksize=NETFLOW_CHUNK_ROWS,
+            na_values=["\\N"],
+            keep_default_na=False,
+        )
+        for chunk in reader:
+            partials.append(_netflow_agg_chunk(chunk, node_map))
+    if not partials:
+        return None
+    combined = pd.concat(partials, ignore_index=True)
+    sums = combined.drop(columns=["dur_max_ms"]).groupby(["timestamp", "node"], as_index=False).sum(numeric_only=True)
+    maxes = combined.groupby(["timestamp", "node"], as_index=False)["dur_max_ms"].max()
+    raw = sums.merge(maxes, on=["timestamp", "node"], how="left", validate="one_to_one")
+    return _netflow_derived(raw)
 
 
 def _find_one(directory: Path, pattern: str) -> Path:
@@ -148,6 +324,14 @@ def build_archive_features(directory: Path, site: str) -> pd.DataFrame:
     routing = _read_routing(directory)
     df = node.merge(iface, on=["timestamp", "node"], how="left", validate="one_to_one")
     df = df.merge(routing, on=["timestamp", "node"], how="left", validate="one_to_one")
+    netflow = _read_netflow(directory, site)
+    if netflow is not None:
+        df = df.merge(netflow, on=["timestamp", "node"], how="left", validate="one_to_one")
+    else:
+        for col in NETFLOW_FEATURES:
+            df[col] = 0.0
+    for col in NETFLOW_FEATURES:
+        df[col] = df[col].astype(float).fillna(0.0)
     df = df.sort_values(["node", "timestamp"]).reset_index(drop=True)
     df["archive"] = directory.name
     df["device"] = site + "-" + df["node"].astype(str)

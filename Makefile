@@ -18,7 +18,7 @@ data:
 	$(PY) scripts/fetch_data.py --phase 2 --site chengdu --part all
 
 pipeline:
-	$(PY) -m ntad.pipeline --phase 2 --site chengdu
+	$(PY) -m ntad.pipeline --train-phase 1 --test-phase 2 --site chengdu
 
 test:
 	$(PY) -m unittest discover -s tests -v

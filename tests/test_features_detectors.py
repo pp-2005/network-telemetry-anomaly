@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from ntad.detectors import IsolationForestDetector, RobustDetector
-from ntad.features import NODE_NUMERIC, build_archive_features, feature_columns
+from ntad.features import NODE_NUMERIC, NETFLOW_FEATURES, build_archive_features, feature_columns
 from ntad.supervised import site_feature_frame
 
 
@@ -70,6 +70,52 @@ class FeatureBuilderTests(unittest.TestCase):
         self.assertEqual(fw["bgp_peers_up"].tolist(), [0.0, 0.0, 0.0])
         self.assertTrue((fw["has_routing_telemetry"] == 0).all())
         self.assertEqual(int(df[cols].isna().sum().sum()), 0)
+
+    def test_netflow_aggregates_per_device_minute_including_flow_duration(self):
+        tmp = Path(__file__).resolve().parents[1] / "artifacts" / "_test_tmp" / "netflow_case"
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True, exist_ok=True)
+        _write_synthetic_archive(tmp)
+        rows = [
+            {"minute_utc": "2026-01-01 00:00:00", "node_key": "br1", "interface_id": "ens4", "protocol": 6, "dst_port": 80,
+             "packets": 10, "bytes": 1000, "flow_record_count": 1, "first_seen": "2026-01-01 00:00:00.000", "last_seen": "2026-01-01 00:00:00.050"},
+            {"minute_utc": "2026-01-01 00:00:00", "node_key": "br1", "interface_id": "ens5", "protocol": 17, "dst_port": 1053,
+             "packets": 20, "bytes": 2000, "flow_record_count": 2, "first_seen": "2026-01-01 00:00:00.000", "last_seen": "2026-01-01 00:00:01.500"},
+        ]
+        pd.DataFrame(rows).to_csv(tmp / "netflow_5tuple_minute_readable.csv", index=False)
+        df = build_archive_features(tmp, "chengdu")
+        br = df[df["device"] == "chengdu-br-1"].sort_values("timestamp").reset_index(drop=True)
+        first = br.iloc[0]
+        self.assertEqual(len(NETFLOW_FEATURES), 32)
+        self.assertAlmostEqual(float(first["nf_log_bytes"]), float(np.log1p(3000)))
+        self.assertAlmostEqual(float(first["nf_log_rows"]), float(np.log1p(2)))
+        self.assertAlmostEqual(float(first["nf_log_flow_records"]), float(np.log1p(3)))
+        self.assertAlmostEqual(float(first["nf_records_per_row"]), 1.0)
+        self.assertAlmostEqual(float(first["nf_ens4_bytes_share"]), 1000.0 / 3001.0)
+        self.assertAlmostEqual(float(first["nf_tcp_bytes_share"]), 1000.0 / 3001.0)
+        self.assertAlmostEqual(float(first["nf_dport1053_bytes_share"]), 2000.0 / 3001.0)
+        self.assertAlmostEqual(float(first["nf_multi_record_share"]), 1.0 / 3.0)
+        self.assertAlmostEqual(float(first["nf_log_dur_mean_ms"]), float(np.log1p(1550.0 / 3.0)))
+        self.assertAlmostEqual(float(first["nf_log_dur_max_ms"]), float(np.log1p(1500.0)))
+        self.assertAlmostEqual(float(first["nf_gt100ms_share"]), 1.0 / 3.0)
+        self.assertAlmostEqual(float(first["nf_gt500ms_share"]), 1.0 / 3.0)
+        self.assertAlmostEqual(float(first["nf_long_flow_1s_share"]), 1.0 / 3.0)
+        self.assertEqual(float(first["nf_long_flow_10s_share"]), 0.0)
+        self.assertAlmostEqual(float(first["nf_log_long_flows_1s"]), float(np.log1p(1.0)))
+        # Minutes with no NetFlow records and devices that are not collectors are zero-filled.
+        self.assertTrue((br.iloc[1:][NETFLOW_FEATURES] == 0.0).all().all())
+        fw = df[df["device"] == "chengdu-fw"]
+        self.assertTrue((fw[NETFLOW_FEATURES] == 0.0).all().all())
+
+    def test_archive_without_netflow_file_still_builds_zero_columns(self):
+        tmp = Path(__file__).resolve().parents[1] / "artifacts" / "_test_tmp" / "no_netflow_case"
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True, exist_ok=True)
+        _write_synthetic_archive(tmp)
+        df = build_archive_features(tmp, "chengdu")
+        self.assertTrue((df[NETFLOW_FEATURES] == 0.0).all().all())
 
 
 def _synthetic_normal(n: int = 90) -> pd.DataFrame:
