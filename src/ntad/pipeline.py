@@ -341,8 +341,8 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
             "note": supervised_experiment["note"],
         },
         "caveats": [
-            "Single site (Chengdu); external phase has only 14 labelled incidents and ~7 days.",
-            "NetFlow aggregates were added experimentally (volume, mix, flow duration); external link recall only rises 0/6 -> 1/6 with duration shares, firewall stays 0/2, and the primary model remains the 54-feature v0.1 model. See docs/NETFLOW_ABLATION.md.",
+            "Single site (Chengdu); two temporal holdouts cover 14 external incidents (Phase 2) and 43 later incidents (Phase 3); multi-site validation is still required.",
+            "NetFlow aggregates (32 features) are a v0.3 candidate: pooled over Phase 2+3 they reach 16/57 events vs 15/57 and 0.44 vs 3.26 FP/day, with the first firewall detection on Phase 3 (1/7), but Phase 2 PR-AUC drops 0.268 -> 0.206. The deployed primary remains the 54-feature v0.1 bundle pending multi-site validation; see docs/NETFLOW_ABLATION.md and docs/PHASE3_VALIDATION.md.",
             "Service KPI telemetry is still omitted; link/firewall faults remain underrepresented in host metrics.",
             "Fault-family triage uses only 34 training events and is exploratory, not production-ready.",
             "Upstream benchmark repository has no explicit LICENSE/CITATION file; do not redistribute raw data.",

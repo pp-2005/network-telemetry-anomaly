@@ -62,6 +62,7 @@ def run_netflow_ablation(
     cooldown_min: float = 3.0,
     ema_span: int = 5,
     random_state: int = 42,
+    test_label: str = "external",
 ) -> dict:
     """Fit one Isolation Forest per variant and return Phase 1 + external metrics."""
     missing = [c for c in NETFLOW_FEATURES if c not in train_df.columns or c not in test_df.columns]
@@ -83,38 +84,38 @@ def run_netflow_ablation(
         train_scored = detector.score_frame(tr)
         test_scored = detector.score_frame(te)
         phase1 = evaluate_scores(train_scored, train_events, threshold, cooldown_min=cooldown_min)
-        external = evaluate_scores(test_scored, test_events, threshold, cooldown_min=cooldown_min)
+        holdout = evaluate_scores(test_scored, test_events, threshold, cooldown_min=cooldown_min)
         elapsed = (pd.Timestamp.now() - t0).total_seconds()
         results[variant.name] = {
             "features": len(variant.features),
             "routers_only": variant.routers_only,
             "fit_seconds": round(float(elapsed), 1),
             "phase1": {"metrics": phase1["metrics"], "events": phase1["events"]},
-            "external": {"metrics": external["metrics"], "events": external["events"]},
+            test_label: {"metrics": holdout["metrics"], "events": holdout["events"]},
         }
         m1 = phase1["metrics"]
-        m2 = external["metrics"]
+        m2 = holdout["metrics"]
         fam = {k: f"{v['detected']}/{v['n']}" for k, v in m2["per_major"].items()}
         print(
             f"[ablation] {variant.name:24s} n={len(variant.features):2d} | "
             f"Phase1 PR={m1['pr_auc']:.4f} events={m1['events_detected']}/{m1['n_events']} FP/day={m1['false_alarms_per_day']:.2f} | "
-            f"External PR={m2['pr_auc']:.4f} events={m2['events_detected']}/{m2['n_events']} FP/day={m2['false_alarms_per_day']:.2f} "
+            f"{test_label} PR={m2['pr_auc']:.4f} events={m2['events_detected']}/{m2['n_events']} FP/day={m2['false_alarms_per_day']:.2f} "
             f"family={fam}",
             flush=True,
         )
     return {
-        "protocol": "same per-device Isolation Forest (200 trees, max_samples=4096, random_state=42), EMA span 5, alpha 5e-4; fitted on Phase 1 normal minutes only; Phase 2 external unchanged",
+        "protocol": f"same per-device Isolation Forest (200 trees, max_samples=4096, random_state=42), EMA span 5, alpha 5e-4; fitted on Phase 1 normal minutes only; {test_label} holdout scored unchanged",
         "threshold": threshold,
         "alpha": alpha,
         "variants": results,
     }
 
 
-def ablation_rows(ablation: dict) -> list[dict]:
+def ablation_rows(ablation: dict, test_label: str = "external") -> list[dict]:
     """Flatten ablation metrics into CSV-friendly rows (one per model/split)."""
     rows: list[dict] = []
     for name, item in ablation["variants"].items():
-        for split, key in (("phase1", "phase1"), ("external", "external")):
+        for split, key in (("phase1", "phase1"), (test_label, test_label)):
             m = item[key]["metrics"]
             rows.append(
                 {

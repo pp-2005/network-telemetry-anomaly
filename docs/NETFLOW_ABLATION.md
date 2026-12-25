@@ -98,10 +98,10 @@ the full machine-readable table is in `reports/netflow_ablation.csv` and
 have no NetFlow telemetry and cannot be scored by that model); the primary
 family totals are still over all 14 external events.
 
-## Findings
+## Phase 2 findings (pre-specified holdout)
 
-1. **Firewall recall did not improve.** External firewall recall stayed 0/2 in
-   every variant. Phase 1 calibration showed +volume/+mix catching 2/8 firewall
+1. **Firewall recall did not improve on Phase 2.** External firewall recall stayed 0/2 in
+   every Phase 2 variant. Phase 1 calibration showed +volume/+mix catching 2/8 firewall
    windows, but that did not transfer to the external phase.
 2. **Link recall improved by exactly one event, only with flow duration.**
    The two-feature duration-share variant raised external link recall from 0/6
@@ -110,7 +110,7 @@ family totals are still over all 14 external events.
    device `chengdu-br-2`; labelled root cause is `chengdu-traffic-vm`, so event
    detection improved but top-1 RCA did not). On Phase 1 the duration variants
    detect `groundtruth_0819040000_0902040000_232` (delay).
-3. **Volume/mix features trade overall recall for fewer false alarms.** The
+3. **On Phase 2, volume/mix features trade overall recall for fewer false alarms.** The
    full 32-feature block improved Phase 1 calibration (events 6 -> 9/34,
    firewall 0 -> 2/8, FP/day 2.21 -> 1.40), but externally it reduced events
    from 4/14 to 3/14 (losing the routing detection), reduced PR-AUC from 0.268
@@ -121,10 +121,40 @@ family totals are still over all 14 external events.
    (1.31 -> 1.17) but loses external routing recall (1/2 -> 0/2) and still has
    0/2 firewall recall. With 14 external incidents (6 link, 2 firewall), one
    event is weak evidence; confidence intervals are wide.
-5. **Decision:** the primary production model stays the 54-feature v0.1 model.
-   NetFlow aggregates are implemented, tested and exposed as an experimental
-   ablation so future work can build on them without silently regressing the
-   primary operating point.
+5. **Decision at v0.2:** the primary production model stayed the 54-feature v0.1
+   model because the Phase 2 gains were small or negative. NetFlow aggregates
+   were exposed as an experimental ablation without regressing the primary
+   operating point. See the Phase 3 confirmation below and
+   [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for the updated decision.
+
+## Phase 3 confirmation (v0.2 addendum)
+
+A second, later, unseen Chengdu phase (2026-10-01 to 10-15; 181,424
+device-minutes, 43 incidents) was scored with the **frozen primary bundle**
+and the **same pre-specified ablation variants**, fitted on Phase 1 only.
+
+| Variant | Features | Phase 3 PR-AUC | Events | Link | Firewall | Routing | FP/day |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frozen primary (baseline) | 54 | 0.2985 | 11/43 | 1/13 | 0/7 | 1/6 | 4.23 |
+| + duration shares (2) | 56 | 0.3029 | 11/43 | 1/13 | 0/7 | 1/6 | 3.58 |
+| + volume (8) | 62 | 0.3599 | 13/43 | 1/13 | **1/7** | 2/6 | 1.61 |
+| + all NetFlow (32) | 86 | **0.3941** | **13/43** | 1/13 | **1/7** | **2/6** | **0.44** |
+
+- Pooled over both unseen holdouts (57 incidents): baseline 15/57 events,
+  firewall 0/9, link 1/19, FP/day 3.26; full NetFlow block **16/57**, firewall
+  **1/9**, link 1/19, FP/day **0.44**, minute precision 0.506 -> 0.890.
+- The full block added a `default_route_error` firewall incident on Phase 3
+  (latency 1.78 min) and a `wrong_default_route` routing incident, with no
+  losses on Phase 3. Phase 2 still had PR-AUC 0.268 -> 0.206 and one routing
+  loss; the two phases disagree on PR-AUC ranking.
+- The Phase 2 duration-share link gain **did not replicate**: Phase 3 stayed
+  at 11/43 events and 1/13 link with or without the two shares. Pooled, duration
+  shares move link 1/19 -> 2/19 but routing 2/8 -> 1/8 and FP/day only 3.26 ->
+  2.77, while the full block has the lowest FP/day and catches the firewall event.
+- **Updated decision:** the full 32-feature NetFlow block is the **v0.3 candidate**
+  for prospective multi-site validation. The frozen 54-feature bundle remains
+  the deployed primary until that validation; Phase 3 is a single site and the
+  pooled event-recall gain is one firewall incident (1/9 vs 0/9).
 
 ## What to try next
 
@@ -133,5 +163,7 @@ family totals are still over all 14 external events.
 - Explore per-flow or sequence features (retransmission-like patterns, flow
   duration quantiles per endpoint) and multi-site validation; do not tune the
   operating point on this single 7-day external phase.
+- Run a prospective multi-site validation of the frozen primary vs the full
+  NetFlow candidate (the next blocker for promoting it to primary).
 - If combining modalities, calibrate each modality score separately on Phase 1
   and report incremental recall at a fixed false-alarm budget.

@@ -4,7 +4,7 @@
 
 A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
 
-> Status: v0.2 research prototype. The primary 54-feature detector is unchanged from v0.1; a 32-feature NetFlow aggregate block was added and evaluated in a temporal ablation. Single site, 14 unseen test incidents, and a conservative operating point. See [Limitations](#limitations-and-what-i-would-do-next).
+> Status: v0.2 research prototype. The primary 54-feature detector is unchanged from v0.1 and is validated on two unseen Chengdu phases (Phase 2: 14 incidents; Phase 3: 43 incidents). A 32-feature NetFlow aggregate block is evaluated as a v0.3 candidate. Single site. See [Limitations](#limitations-and-what-i-would-do-next).
 
 ![External-phase anomaly score timeline](reports/figures/timeline_external.png)
 
@@ -30,7 +30,7 @@ The primary model is a **per-device Isolation Forest trained only on normal minu
 - **Normal-only fitting:** rows inside labelled incidents plus a 3-minute recovery cooldown are excluded from training and calibration.
 - **No target leakage:** labels are used only for evaluation, not as model inputs. The external threshold is fixed from a pre-specified tail rate (`alpha = 5e-4`), not tuned on Phase 2.
 - **Operational metrics:** PR-AUC, event recall, false-alarm episodes per day, minute precision, detection latency, and top-1/top-3 root-cause accuracy.
-- **NetFlow ablation (v0.2):** the raw NetFlow table adds 44.1M five-tuple-minute rows across both phases (29.4M Phase 1, 14.7M Phase 2). It is streamed in chunks into 32 device-minute features for the four collector routers; the primary model stays frozen while the added block is evaluated separately.
+- **NetFlow ablation (v0.2):** the raw NetFlow table adds 73.8M five-tuple-minute rows across three phases (29.4M Phase 1, 14.7M Phase 2, 29.7M Phase 3). It is streamed in chunks into 32 device-minute features for the four collector routers; the primary model stays frozen while the added block is evaluated separately.
 
 Raw benchmark data is **not committed** (large, and the upstream repository does not currently include an explicit LICENSE/CITATION file). `scripts/fetch_data.py` downloads a reproducible slice into gitignored `data/`.
 
@@ -56,17 +56,30 @@ External PR-AUC is about **15.6× the positive-minute base rate** (0.268 vs 0.01
 
 **Per-family external recall:** resource 3/4, routing 1/2, link 0/6, firewall 0/2. The current three modalities mainly expose host-resource and control-plane faults; link delay/loss and firewall policy faults are often invisible in host counters. NetFlow aggregation was the next planned modality and is evaluated below.
 
-### NetFlow aggregate ablation (v0.2, experimental)
+### NetFlow aggregate ablation across two unseen phases (v0.2, experimental)
 
-We added 32 NetFlow features (8 volume, 16 traffic-mix, 8 flow-duration) and kept the detector, EMA span 5, percentile calibration and `alpha = 5e-4` threshold fixed. Full tables and definitions are in [docs/NETFLOW_ABLATION.md](docs/NETFLOW_ABLATION.md), with machine-readable results in `reports/netflow_ablation.csv`.
+We added 32 NetFlow features (8 volume, 16 traffic-mix, 8 flow-duration) and kept the detector, EMA span 5, percentile calibration and `alpha = 5e-4` threshold fixed. Full definitions and the Phase 2 holdout are in [docs/NETFLOW_ABLATION.md](docs/NETFLOW_ABLATION.md); the untouched later Phase 3 confirmatory holdout is in [docs/PHASE3_VALIDATION.md](docs/PHASE3_VALIDATION.md). Machine-readable results: `reports/netflow_ablation.csv`, `reports/phase3_holdout_ablation.csv`, `reports/phase3_holdout.json`, and `reports/pooled_holdout_summary.csv`.
 
-| Variant | Features | Phase 1 PR-AUC | Phase 1 link / firewall / events | External PR-AUC | External link / firewall / events | External FP/day |
-|---|---:|---:|---|---:|---|---:|
-| Baseline (primary, frozen) | 54 | 0.161 | 0/11, 0/8, 6/34 | **0.268** | 0/6, 0/2, 4/14 | 1.31 |
-| + NetFlow duration shares (2) | 56 | 0.177 | 1/11, 0/8, 7/34 | 0.279 | **1/6**, 0/2, 4/14 | 1.17 |
-| + NetFlow volume + mix + duration (32) | 86 | 0.181 | 0/11, 2/8, 9/34 | 0.206 | 0/6, 0/2, 3/14 | 0.44 |
+**Phase 2 holdout (2026-09-17 to 09-24; 14 incidents, pre-specified in v0.2):**
 
-**Answer to the v0.2 question:** firewall recall did **not** improve externally (0/2 in every variant). Link recall improved by exactly **one** external incident (0/6 -> 1/6) only with the two flow-duration share features; the full 32-feature NetFlow block caught no external link or firewall event and reduced overall external events from 4/14 to 3/14 (losing the routing detection). The duration-share variant also loses external routing recall (1/2 -> 0/2), so the primary model stays the 54-feature v0.1 model and the single-event link gain is treated as exploratory.
+| Variant | Features | PR-AUC | Link | Firewall | Events | FP/day |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline (frozen primary) | 54 | **0.268** | 0/6 | 0/2 | 4/14 | 1.31 |
+| + duration shares (2) | 56 | 0.279 | **1/6** | 0/2 | 4/14 | 1.17 |
+| + all NetFlow (32) | 86 | 0.206 | 0/6 | 0/2 | 3/14 | 0.44 |
+
+**Phase 3 confirmatory holdout (2026-10-01 to 10-15; 43 incidents, 181,424 device-minutes, never used for selection):**
+
+| Variant | Features | PR-AUC | Link | Firewall | Events | FP/day |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline (frozen primary) | 54 | 0.2985 | 1/13 | 0/7 | 11/43 | 4.23 |
+| + duration shares (2) | 56 | 0.3029 | 1/13 | 0/7 | 11/43 | 3.58 |
+| + volume (8) | 62 | 0.3599 | 1/13 | **1/7** | 13/43 | 1.61 |
+| + all NetFlow (32) | 86 | **0.3941** | 1/13 | **1/7** | **13/43** | **0.44** |
+
+**Pooled across both unseen holdouts (57 incidents):** baseline 15/57 events, link 1/19, firewall 0/9, routing 2/8, resource 12/21, 3.26 false alarms/day, minute precision 0.506. Full 32-feature NetFlow block: **16/57 events**, link 1/19, **firewall 1/9**, routing 2/8, resource 12/21, **0.44 false alarms/day**, minute precision **0.890**. The full block detected the first labelled firewall incident (`default_route_error`, Phase 3, 1.78 min latency) and lowers false alarms in both holdouts, though Phase 2 PR-AUC drops (0.268 -> 0.206) and one Phase 2 routing detection is traded for one Phase 3 firewall plus one Phase 3 routing detection.
+
+**Verdict:** the Phase 2 link gain from the two duration-share features did **not** replicate on Phase 3 (same 11 events; link 1/13 with or without them). Pooled they add one link event (2/19 vs 1/19) but lose a routing event (1/8 vs 2/8) and have higher FP/day (2.77 vs 0.44 for the full block). The full NetFlow block is the promising **v0.3 candidate for prospective multi-site validation**; the deployed primary bundle stays the frozen 54-feature v0.1 model until then.
 
 ![Model comparison](reports/figures/model_comparison.png)
 
@@ -100,11 +113,14 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 pip install -e .
 
-# Download the benchmark slice (~452 MB + ~229 MB zipped; extract is a few GB).
+# Download the benchmark slice (~452 MB + ~229 MB + ~454 MB zipped; extract is several GB).
 python scripts/fetch_data.py --phase 1 --site chengdu --part 1
 python scripts/fetch_data.py --phase 2 --site chengdu --part all
+python scripts/fetch_data.py --phase 3 --site chengdu --part all
 
 python -m ntad.pipeline          # features -> train -> evaluate -> reports + artifacts
+python scripts/validate_holdout.py --train-phase 1 --test-phase 3 --site chengdu  # confirmatory holdout + ablation
+python scripts/summarize_holdouts.py  # pooled two-holdout table
 python -m unittest discover -s tests -v
 ```
 
@@ -135,7 +151,7 @@ This was validated with the local uvicorn servers; the Docker image was not buil
 
 ```text
 network-telemetry-anomaly/
-├── scripts/fetch_data.py      # download + verify + safe extraction of the benchmark slice
+├── scripts/                   # fetch_data.py (download/extract), validate_holdout.py (frozen holdout validation)
 ├── src/ntad/
 │   ├── features.py            # per-device-minute feature engineering (54 primary + 32 NetFlow signals)
 │   ├── ablation.py            # fixed-threshold NetFlow modality ablation
@@ -148,8 +164,8 @@ network-telemetry-anomaly/
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 13 unittest cases (features, detectors, metrics, API, NetFlow aggregates)
-├── reports/                   # metrics.json, netflow_ablation.csv, CSVs, figures (generated by pipeline)
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md
+├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, figures
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -163,9 +179,9 @@ network-telemetry-anomaly/
 
 ## Limitations and what I would do next
 
-- Single site (Chengdu) and only 14 external incidents; confidence intervals are wide. Multi-site validation is required before any generalization claim.
-- Recall is low (4/14 external) and zero for link/firewall families at the conservative threshold. Lowering `alpha` to 0.002 raises external recall to 5/14 but also raises false alarms to 12.3/day — see the alpha ablation in `reports/metrics.json`.
-- NetFlow aggregates were tested in v0.2 but did not reliably close the link/firewall gap: external link recall moved 0/6 -> 1/6 only with two flow-duration shares, firewall stayed 0/2, and the full 32-feature block lost an external routing event. Service KPIs and topology-graph context remain untested and are the most likely next signal sources.
+- Single site (Chengdu) with two temporal holdouts (14 + 43 incidents); confidence intervals are wide and multi-site validation is required before any generalization claim.
+- Primary recall is low (15/57 pooled; link 1/19, firewall 0/9) at the conservative threshold. On Phase 2 lowering `alpha` to 0.002 raised recall to 5/14 but also raised false alarms to 12.3/day — see `reports/metrics.json`.
+- The full 32-feature NetFlow block is a promising v0.3 candidate, not yet the primary: pooled events 16/57 vs 15/57, firewall 1/9 vs 0/9, FP/day 3.26 -> 0.44, but Phase 2 PR-AUC fell (0.268 -> 0.206). The duration-share link gain from Phase 2 (0/6 -> 1/6) did not replicate on Phase 3 (1/13 either way). Service KPIs and topology-graph context remain untested.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
@@ -173,7 +189,7 @@ network-telemetry-anomaly/
 
 - Built a leakage-aware network telemetry anomaly detection pipeline on the AIOps 2026 benchmark: engineered 54 host/interface/routing signals across 181k device-minutes, trained per-device Isolation Forests on normal data only, and evaluated on a later unseen phase.
 - Achieved external PR-AUC 0.268 vs 0.0172 base rate, detected 4/14 incidents at 1.31 false alarms/day, mean detection latency 6.1 minutes, and identified the labelled root-cause device as top-1 for all 4 detected incidents.
-- Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), ran a fixed-threshold NetFlow ablation showing only a 1-event external link gain (0/6 → 1/6) and no firewall gain (0/2), and shipped a reproducible FastAPI scoring service and dashboard with unit-test coverage.
+- Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), validated on two unseen Chengdu phases (57 incidents), and ran a fixed-threshold NetFlow ablation showing a pooled firewall gain (0/9 → 1/9) and 3.26 → 0.44 false alarms/day, while the Phase 2 link gain did not replicate on Phase 3.
 
 ## Citation
 

@@ -1,0 +1,9 @@
+model,n_features,phase2_events,phase3_events,events_detected,n_events,event_recall,false_alarms_per_day,minute_precision,minute_recall,link_detected,link_n,firewall_detected,firewall_n,resource_detected,resource_n,routing_detected,routing_n
+baseline,54,4,11,15,57,0.2632,3.26,0.506,0.247,1,19,0,9,12,21,2,8
++netflow_volume,62,3,13,16,57,0.2807,1.22,0.674,0.249,1,19,1,9,12,21,2,8
++netflow_mix,70,3,12,15,57,0.2632,1.07,0.676,0.247,1,19,0,9,12,21,2,8
++netflow_duration_shares,56,4,11,15,57,0.2632,2.77,0.537,0.245,2,19,0,9,12,21,1,8
++netflow_duration,62,4,11,15,57,0.2632,1.99,0.599,0.249,2,19,0,9,12,21,1,8
++netflow_volume_mix,78,3,13,16,57,0.2807,0.68,0.801,0.255,1,19,1,9,12,21,2,8
++all_netflow,86,3,13,16,57,0.2807,0.44,0.89,0.255,1,19,1,9,12,21,2,8
+netflow_only,32,0,3,3,57,0.0526,0.05,0.931,0.057,0,19,1,9,0,21,2,8
