@@ -116,6 +116,14 @@ The frozen forests were kept unchanged; only each site's per-device percentile r
 
 **Local calibration verdict:** normal-only per-site calibration fixes most of the zero-shot threshold shift for both models (primary 19 -> 22/60 events and 11.54 -> 2.65 FP/day; candidate 20 -> 24/60 and 4.11 -> 2.53). Under the same calibration the candidate keeps a small edge: +2 events (one firewall on Xian, one routing on Guangzhou), PR-AUC 0.4165 vs 0.3868, precision 0.741 vs 0.724, recall 0.357 vs 0.335, with slightly lower top-1 RCA (87.5% vs 90.9%). **Link remains 0/13 for both**, firewall recall is still only 6/15, and Nanjing regresses to 2/11 with 5.4-5.5 FP/day. Label-free calibration using all Phase 1 minutes over-corrects (FP ~0.4/day but recall collapses to 11-13/60) because incident scores contaminate the reference tail. No automatic promotion: candidate remains preferred v0.3 candidate; the deployed default stays the frozen 54-feature bundle.
 
+### Operating curve and bootstrap uncertainty (v0.2 addendum)
+
+At the local normal-only calibration point we swept alpha 5e-4 -> 2e-2 and ran a paired event-level bootstrap over the 60 incidents (5,000 resamples; [docs/OPERATING_CURVE.md](docs/OPERATING_CURVE.md), `reports/operating_curve_multisite_validation.json` / `.csv`).
+
+- **The candidate's +2 event edge is not statistically significant.** Overall recall 36.7% primary (Wilson 95% 25.6-49.3%) vs 40.0% candidate (28.6-52.6%); paired bootstrap delta +3.3 pp, 95% CI [0.0, +8.3] pp, p(delta <= 0) = 0.132. Firewall +6.7 pp CI [0, +20] pp (p=0.355); routing +7.7 pp CI [0, +23.1] pp (p=0.360); link 0 vs 0.
+- **Lowering the threshold is not a free win.** Link recall becomes non-zero only at alpha 0.002 (1/13 both models) where FP/day is 9.92 primary / 8.38 candidate; alpha 0.01 gives link 4/13 primary vs 3/13 candidate at 30-34 FP/day. No alpha reaches useful link/firewall recall at an acceptable false-alarm budget.
+- Decision unchanged: no automatic promotion; candidate remains preferred v0.3 candidate pending link/firewall-specific features and a genuinely label-free contamination-robust calibration.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -164,6 +172,7 @@ python scripts/summarize_holdouts.py  # pooled two-holdout table
 python scripts/fit_netflow_candidate.py  # fit 86-feature candidate on Chengdu Phase 1 normal minutes
 python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite
 python scripts/calibrate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix calibrated_multisite
+python scripts/operating_curve.py  # alpha sweep + paired bootstrap at local calibration
 python -m unittest discover -s tests -v
 ```
 
@@ -201,6 +210,7 @@ network-telemetry-anomaly/
 │   ├── ablation.py            # fixed-threshold NetFlow modality ablation
 │   ├── multisite.py           # role-based device canonicalization + pooled multi-site metrics
 │   ├── calibration.py         # per-site local percentile reference calibration
+│   ├── uncertainty.py         # Wilson intervals + paired event-level bootstrap
 │   ├── detectors.py           # robust z baseline + per-device Isolation Forest (EMA)
 │   ├── supervised.py          # experimental site-level HGB + time-block OOF
 │   ├── triage.py              # experimental fault-family classifier
@@ -209,9 +219,9 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 16 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration helpers)
-├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md
+├── tests/                     # 18 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty helpers)
+├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, figures
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -230,6 +240,7 @@ network-telemetry-anomaly/
 - The full 32-feature NetFlow block is a promising v0.3 candidate, not yet the primary: pooled events 16/57 vs 15/57, firewall 1/9 vs 0/9, FP/day 3.26 -> 0.44, but Phase 2 PR-AUC fell (0.268 -> 0.206). The duration-share link gain from Phase 2 (0/6 -> 1/6) did not replicate on Phase 3 (1/13 either way). Service KPIs and topology-graph context remain untested.
 - Zero-shot multi-site validation (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents): the candidate beats the frozen primary on PR-AUC and FP/day at all four sites (pooled PR-AUC 0.254 -> 0.359, FP/day 11.54 -> 4.11, precision 0.304 -> 0.597), but pooled events only move 19 -> 20/60, firewall stays 2/15, link is 0/13 for both and RCA among detected events is lower. Zero-shot FP/day is still elevated versus Chengdu, so per-site normal-only threshold calibration is required before promotion or any cross-site production claim.
 - Local normal-only percentile calibration (Phase 1 reference, forests frozen) improves both models: candidate 20 -> 24/60 events, firewall 2 -> 6/15, FP/day 4.11 -> 2.53, PR-AUC 0.359 -> 0.417; primary 19 -> 22/60, firewall 2 -> 5/15, FP/day 11.54 -> 2.65. Candidate edges primary under the same calibration but link stays 0/13 for both, Nanjing regresses to 2/11, and normal_only uses calibration-period incident labels for exclusion; label-free calibration over-corrects (11-13/60 recall). Per-site calibration without calibration labels (clean baseline or contamination-robust tail fit) and link-specific features are the next blockers.
+- Bootstrap over 60 incidents shows the candidate's local-calibration recall edge is not statistically significant (+3.3 pp overall, 95% CI [0, +8.3] pp; firewall +6.7 pp CI [0, +20] pp). Raising alpha to 0.002 recovers only 1/13 link events at 8-10 FP/day; useful link recall needs alpha 0.01-0.02 (30-50 FP/day).
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
