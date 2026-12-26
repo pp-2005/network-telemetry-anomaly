@@ -16,8 +16,9 @@
 - [ ] Tune an operating curve that targets a fixed false-alarm budget on a validation phase; report confidence intervals by bootstrap over incidents.
 
 ## v0.3 — Generalization and better RCA
-- [ ] Prospectively validate the frozen primary vs the full NetFlow candidate across sites (first blocker before promoting NetFlow to primary).
-- [ ] Repeat on additional sites (e.g. Shanghai/Wuhan) with leave-one-site-out evaluation.
+- [x] Zero-shot multi-site validation of frozen primary (54 feats) vs full NetFlow candidate (86 feats) on Guangzhou, Nanjing, Shenyang, Xian Phase 2 (362,860 device-minutes, 60 incidents, no target-site fitting). Candidate wins PR-AUC and FP/day at all four sites (pooled PR-AUC 0.254 -> 0.359, FP/day 11.54 -> 4.11, precision 0.304 -> 0.597), but pooled events 19 -> 20/60, firewall 2/15 both, link 0/13 both, and RCA among detected lower (75.0% vs 84.2%). See `docs/MULTISITE_VALIDATION.md`, `reports/multisite_validation*.csv/json`, `scripts/fit_netflow_candidate.py`, `scripts/validate_multisite.py`.
+- [ ] Per-site normal-only threshold calibration and promote/keep decision for the NetFlow candidate (zero-shot FP/day still 4.11 vs 0.44 within Chengdu; link/firewall event recall not improved).
+- [ ] Repeat on remaining sites (Beida, Shanghai, Wuhan) or leave-one-site-out training once per-site calibration is in place.
 - [ ] Add topology-aware features (neighbor deviations, propagation patterns) and compare against per-device models.
 - [ ] Evaluate root-cause ranking with top-1/top-3 over all incidents, not only detected ones.
 - [ ] Calibrate triage with more events or abstain when evidence is weak.
@@ -30,4 +31,4 @@
 - Upstream benchmark repository has no explicit LICENSE file; clarify terms before any redistribution or commercial use.
 - Raw data is large (~6.8 GB extracted for Phase 1 training features); keep it outside cloud-synced folders and outside git.
 - NetFlow duration timestamps (`first_seen`, `last_seen`) can fall outside the source minute bucket per the upstream data description; a real-time deployment must account for collector export delay.
-- The duration-share link improvement (0/6 -> 1/6 on Phase 2) did not replicate on Phase 3 (1/13 either way); treat it as noise. The full NetFlow block's Phase 3 gain and pooled false-alarm reduction need multi-site validation before promotion; pooled firewall recall is still only 1/9.
+- The duration-share link improvement (0/6 -> 1/6 on Phase 2) did not replicate on Phase 3 (1/13 either way); treat it as noise. Multi-site zero-shot validation confirms the full NetFlow block's ranking/false-alarm advantage at all four new sites but not event recall: link 0/13 for both, firewall 2/15 both, pooled events 20 vs 19/60. Zero-shot FP/day remains elevated; per-site calibration is required before promotion, and no link/firewall recall gain is claimed.

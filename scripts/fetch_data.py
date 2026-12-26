@@ -149,19 +149,28 @@ def main() -> int:
             return 2
 
     release_url = f"{API}/repos/{REPO}/releases/tags/{RELEASE_TAG}"
-    rel = client.get(release_url)
-    rel.raise_for_status()
-    assets = {a["name"]: a for a in rel.json()["assets"]}
+    assets: dict[str, dict] = {}
+    api_ok = True
+    try:
+        rel = client.get(release_url)
+        rel.raise_for_status()
+        assets = {a["name"]: a for a in rel.json()["assets"]}
+    except httpx.HTTPError as exc:
+        # Unauthenticated GitHub API calls are rate-limited; release assets are
+        # still downloadable from their stable direct URL.
+        api_ok = False
+        log(f"release API unavailable ({type(exc).__name__}); using direct release asset URLs")
 
     summary = {"source_repo": REPO, "release": RELEASE_TAG, "fetched_at_utc": datetime.now(timezone.utc).isoformat(), "archives": []}
     for row in selected:
         name = row["archive"]
-        if name not in assets:
+        if api_ok and name not in assets:
             log(f"asset missing from release: {name}")
             return 3
         expected = int(row["archive_bytes"])
         dest = DATA / "downloads" / name
-        download(client, assets[name]["browser_download_url"], dest, expected_size=expected)
+        asset_url = assets[name]["browser_download_url"] if api_ok else f"https://github.com/{REPO}/releases/download/{RELEASE_TAG}/{name}"
+        download(client, asset_url, dest, expected_size=expected)
         extract_dir = DATA / "ext" / archive_short_name(name.removesuffix(".zip"))
         if not args.no_extract:
             extract_safely(dest, extract_dir)

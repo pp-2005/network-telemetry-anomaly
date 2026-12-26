@@ -341,8 +341,8 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
             "note": supervised_experiment["note"],
         },
         "caveats": [
-            "Single site (Chengdu); two temporal holdouts cover 14 external incidents (Phase 2) and 43 later incidents (Phase 3); multi-site validation is still required.",
-            "NetFlow aggregates (32 features) are a v0.3 candidate: pooled over Phase 2+3 they reach 16/57 events vs 15/57 and 0.44 vs 3.26 FP/day, with the first firewall detection on Phase 3 (1/7), but Phase 2 PR-AUC drops 0.268 -> 0.206. The deployed primary remains the 54-feature v0.1 bundle pending multi-site validation; see docs/NETFLOW_ABLATION.md and docs/PHASE3_VALIDATION.md.",
+            "Two Chengdu holdouts (14 and 43 incidents) plus zero-shot validation on four additional sites (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents, 362,860 device-minutes); per-site calibration and the remaining three sites are future work.",
+            "NetFlow candidate (86 features) beats the frozen 54-feature primary on PR-AUC and FP/day at all four unseen sites zero-shot (pooled PR-AUC 0.359 vs 0.254, FP/day 4.11 vs 11.54), but pooled events only 20 vs 19/60, link 0/13 both and firewall 2/15 both. It is the preferred v0.3 candidate pending per-site calibration, not auto-promoted; the deployed primary remains the frozen 54-feature bundle. See docs/MULTISITE_VALIDATION.md.",
             "Service KPI telemetry is still omitted; link/firewall faults remain underrepresented in host metrics.",
             "Fault-family triage uses only 34 training events and is exploratory, not production-ready.",
             "Upstream benchmark repository has no explicit LICENSE/CITATION file; do not redistribute raw data.",

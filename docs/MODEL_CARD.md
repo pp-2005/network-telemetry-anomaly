@@ -2,7 +2,7 @@
 
 ## Model details
 - **Primary detector (frozen from v0.1):** per-device Isolation Forest (200 trees, `max_samples=4096`, random_state=42) on 54 primary numeric features, fitted only on normal minutes from Phase 1. The primary operating point and its metrics are unchanged in v0.2.
-- **NetFlow candidate (v0.3, not yet primary):** 32 additional device-minute features (8 volume, 16 mix, 8 flow-duration) computed for the four collector routers. Across two unseen Chengdu phases the full block improves pooled false-alarm rate and detects the first labelled firewall incident, but Phase 2 PR-AUC drops; it awaits prospective multi-site validation (see below, `docs/NETFLOW_ABLATION.md`, and `docs/PHASE3_VALIDATION.md`).
+- **NetFlow candidate (v0.3, not yet primary):** 32 additional device-minute features (8 volume, 16 mix, 8 flow-duration) computed for the four collector routers. Across two unseen Chengdu phases it improves pooled false-alarm rate and detects the first labelled firewall incident, but Phase 2 PR-AUC drops. In prospective zero-shot validation on four additional sites it beats the frozen primary on PR-AUC and FP/day at all four sites, but pooled event recall moves only 19 -> 20/60 and link recall is 0/13 for both (see below and `docs/MULTISITE_VALIDATION.md`).
 - **Scoring:** raw anomaly score = negative mean path length; causal EMA with span 5 per device; per-device empirical percentile against training-normal scores; site score = max device percentile.
 - **Alert rule:** alert when site score ≥ 0.9995 (alpha = 5e-4 per device-minute).
 - **Auxiliary outputs:** top deviating signals from robust median/MAD z-scores; top device as root-cause candidate; experimental fault-family classifier and supervised detector kept for research comparison only.
@@ -24,6 +24,7 @@
 ## Evaluation data
 - External holdout: Chengdu Phase 2, 2026-09-17 04:00 → 2026-09-24 04:00 UTC; 90,720 device-minutes; 14 incidents (34 training incidents in Phase 1).
 - Confirmatory holdout: Chengdu Phase 3, 2026-10-01 04:00 → 2026-10-15 03:59 UTC; 181,424 device-minutes; 43 incidents (resource 17, link 13, firewall 7, routing 6). Scored with the frozen primary bundle and the same pre-specified ablation variants; never used for fitting or selection.
+- Multi-site zero-shot holdout: Guangzhou, Nanjing, Shenyang and Xian Phase 2 (2026-09-17 → 2026-09-24 UTC), 362,860 device-minutes total, 60 incidents (resource 19, firewall 15, link 13, routing 13). Both frozen bundles scored after role-based device-ID mapping; no target-site fitting or calibration.
 
 ## Metrics at the fixed operating point
 
@@ -48,7 +49,7 @@ External per-family recall: resource 3/4, routing 1/2, link 0/6, firewall 0/2.
 | + all NetFlow (32) | 86 | 0.181 / 9/34 | 0.206 / 3/14 | 0/6 | 0/2 | 0/2 | 0.44 |
 
 - **On Phase 2, firewall recall did not improve** (0/2 in every variant).
-- **On Phase 2, link recall improved by one event** (0/6 -> 1/6, a delay incident) only with the two flow-duration share features (`nf_gt100ms_share`, `nf_gt500ms_share`); Phase 1 also gained one link event (0/11 -> 1/11). The full NetFlow block caught no Phase 2 link/firewall event and reduced Phase 2 events to 3/14. The duration gain did not replicate on Phase 3, so the v0.1 primary model remains the deployed default pending multi-site validation of the full block.
+- **On Phase 2, link recall improved by one event** (0/6 -> 1/6, a delay incident) only with the two flow-duration share features (`nf_gt100ms_share`, `nf_gt500ms_share`); Phase 1 also gained one link event (0/11 -> 1/11). The full NetFlow block caught no Phase 2 link/firewall event and reduced Phase 2 events to 3/14. The duration gain did not replicate on Phase 3, so the v0.1 primary model remained the deployed default entering the multi-site validation below.
 
 ### Phase 3 confirmatory holdout (v0.2 addendum)
 
@@ -61,9 +62,25 @@ External per-family recall: resource 3/4, routing 1/2, link 0/6, firewall 0/2.
 
 Pooled over Phase 2 + Phase 3 (57 incidents): frozen primary 15/57 events, link 1/19, firewall 0/9, routing 2/8, FP/day 3.26, minute precision 0.506; full NetFlow block **16/57**, link 1/19, firewall **1/9**, routing 2/8, FP/day **0.44**, minute precision **0.890**. The full block added the first detected firewall incident on Phase 3 (`default_route_error`, latency 1.78 min, top device `chengdu-cr-1`, root `chengdu-fw`; top-1 RCA wrong) and a routing incident, with no Phase 3 losses. The Phase 2 duration-share link gain did not replicate on Phase 3 (same 11/43 events, link 1/13 either way).
 
+### Prospective zero-shot multi-site validation (v0.2 addendum)
+
+Both bundles (54-feature primary and 86-feature full-NetFlow candidate), fitted only on Chengdu Phase 1 normal minutes, were scored unchanged on Phase 2 of four unseen sites after mapping device IDs by role to canonical Chengdu names.
+
+| Metric (4 sites, 60 incidents) | Frozen primary | NetFlow candidate |
+|---|---:|---:|
+| PR-AUC (pooled site-minutes) | 0.2537 | **0.3587** |
+| Events detected | 19/60 | **20/60** |
+| Firewall / link / resource / routing | 2/15 · 0/13 · 16/19 · 1/13 | 2/15 · 0/13 · 16/19 · **2/13** |
+| False alarms per day | 11.54 | **4.11** |
+| Minute precision / recall | 0.304 / 0.295 | **0.597 / 0.309** |
+| Top-1 / top-3 RCA among detected | 84.2% / 89.5% | 75.0% / 80.0% |
+
+The candidate has higher PR-AUC and lower FP/day at **every** site (per-site PR-AUC 0.364→0.402, 0.214→0.231, 0.206→0.246, 0.287→0.541; FP/day 7.27→4.01, 7.44→4.08, 3.67→1.03, 27.77→7.35), but pooled event recall gains only one routing incident, firewall count is equal with different incidents caught, and link detection is zero for both. RCA among detected events is lower for the candidate. Zero-shot FP/day remains elevated relative to Chengdu, so per-site normal-only calibration is still required before promotion; the default remains the frozen 54-feature bundle.
+
 ## Known failure modes
 - Link delay/loss and firewall policy/rate-limit faults often show no distinctive host/interface/routing deviation within the selected threshold. NetFlow aggregates only partially address this: pooled link recall is 1/19 either way; the full block raises pooled firewall recall only to 1/9, and the Phase 2 duration-share link gain did not replicate on Phase 3.
 - NetFlow aggregate features can change Isolation Forest ranking in both directions: on Phase 2 the full block lowered events 4/14 -> 3/14 and PR-AUC 0.268 -> 0.206; on Phase 3 it raised events 11/43 -> 13/43 and PR-AUC 0.2985 -> 0.3941 while cutting FP/day 4.23 -> 0.44.
+- Cross-site zero-shot transfer is still weak for link faults: both frozen models catch 0/13 link incidents on four unseen sites and only 2/15 firewall incidents; candidate PR-AUC/FP advantages replicate at all four sites, but its event-recall edge is one incident and its RCA among detected events is lower. Frozen Chengdu percentile thresholds also produce higher false-alarm rates on new sites (candidate 4.11/day pooled vs 0.44/day on Chengdu Phase 3).
 - Very short incidents (about 1 minute) are easily missed after EMA smoothing.
 - Resource faults dominate the experimental triage predictions; external triage accuracy equals the majority-class baseline.
 - Small external samples (Phase 2: 14 incidents, 4 detected; Phase 3: 43 incidents, 11 baseline / 13 NetFlow detected) mean per-family and RCA estimates have high uncertainty.
@@ -77,4 +94,5 @@ Pooled over Phase 2 + Phase 3 (57 incidents): frozen primary 15/57 events, link 
 ## Maintenance and reproducibility
 - Random seeds fixed; pure Python/scikit-learn/pandas; unit tests run without downloading data.
 - Regenerate all metrics with `python -m ntad.pipeline`; output `reports/metrics.json`, `reports/netflow_ablation.csv` and `artifacts/model.joblib`. Re-run the frozen holdout check with `python scripts/validate_holdout.py --train-phase 1 --test-phase 3 --site chengdu` (outputs `reports/phase3_holdout.json` and `reports/phase3_holdout_ablation.csv`). Use `--rebuild-features` to recompute the NetFlow aggregates from raw CSV.
+- Fit the frozen NetFlow candidate with `python scripts/fit_netflow_candidate.py` and reproduce the zero-shot multi-site report with `python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite` (outputs `reports/multisite_validation.json`, `.csv`, `_summary.csv`, `_events.csv`).
 - Version: 0.2.0 (pipeline); primary detector artifact remains conceptually v0.1. Any retraining with new phases/sites must repeat temporal or spatial holdout evaluation.

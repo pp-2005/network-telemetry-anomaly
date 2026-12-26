@@ -4,13 +4,13 @@
 
 A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
 
-> Status: v0.2 research prototype. The primary 54-feature detector is unchanged from v0.1 and is validated on two unseen Chengdu phases (Phase 2: 14 incidents; Phase 3: 43 incidents). A 32-feature NetFlow aggregate block is evaluated as a v0.3 candidate. Single site. See [Limitations](#limitations-and-what-i-would-do-next).
+> Status: v0.2 research prototype. The 54-feature primary bundle is unchanged from v0.1 and is validated on two unseen Chengdu phases (14 + 43 incidents) plus four additional unseen sites in zero-shot validation (60 incidents). The 86-feature full-NetFlow candidate is the preferred v0.3 candidate on ranking and false alarms, but is not promoted automatically. See [Limitations](#limitations-and-what-i-would-do-next).
 
 ![External-phase anomaly score timeline](reports/figures/timeline_external.png)
 
 ## What it does
 
-1. **Detect** an incident from 54 primary telemetry features (CPU/memory/disk, interface rates, BGP/OSPF state, route changes). A 32-feature NetFlow aggregate block (volumes, interface/protocol/port mix, flow-duration shares) is also engineered for the v0.2 ablation.
+1. **Detect** an incident from 54 primary telemetry features (CPU/memory/disk, interface rates, BGP/OSPF state, route changes). A 32-feature NetFlow aggregate block (volumes, interface/protocol/port mix, flow-duration shares) forms the 86-feature v0.3 candidate evaluated by temporal and multi-site ablations.
 2. **Localize** the top-scoring device as a root-cause candidate and explain the alert with its largest robust deviations from the normal baseline.
 3. **Triage (experimental)** an incident window into a coarse fault family (`firewall`, `link`, `resource`, `routing`) using per-event deviation signatures.
 
@@ -31,6 +31,7 @@ The primary model is a **per-device Isolation Forest trained only on normal minu
 - **No target leakage:** labels are used only for evaluation, not as model inputs. The external threshold is fixed from a pre-specified tail rate (`alpha = 5e-4`), not tuned on Phase 2.
 - **Operational metrics:** PR-AUC, event recall, false-alarm episodes per day, minute precision, detection latency, and top-1/top-3 root-cause accuracy.
 - **NetFlow ablation (v0.2):** the raw NetFlow table adds 73.8M five-tuple-minute rows across three phases (29.4M Phase 1, 14.7M Phase 2, 29.7M Phase 3). It is streamed in chunks into 32 device-minute features for the four collector routers; the primary model stays frozen while the added block is evaluated separately.
+- **Multi-site holdout (v0.2 addendum):** Guangzhou, Nanjing, Shenyang and Xian Phase 2 add 362,860 device-minutes and 60 labelled incidents, scored zero-shot with both frozen Chengdu-trained bundles after role-based device-ID mapping; no target-site fitting or threshold tuning.
 
 Raw benchmark data is **not committed** (large, and the upstream repository does not currently include an explicit LICENSE/CITATION file). `scripts/fetch_data.py` downloads a reproducible slice into gitignored `data/`.
 
@@ -79,7 +80,26 @@ We added 32 NetFlow features (8 volume, 16 traffic-mix, 8 flow-duration) and kep
 
 **Pooled across both unseen holdouts (57 incidents):** baseline 15/57 events, link 1/19, firewall 0/9, routing 2/8, resource 12/21, 3.26 false alarms/day, minute precision 0.506. Full 32-feature NetFlow block: **16/57 events**, link 1/19, **firewall 1/9**, routing 2/8, resource 12/21, **0.44 false alarms/day**, minute precision **0.890**. The full block detected the first labelled firewall incident (`default_route_error`, Phase 3, 1.78 min latency) and lowers false alarms in both holdouts, though Phase 2 PR-AUC drops (0.268 -> 0.206) and one Phase 2 routing detection is traded for one Phase 3 firewall plus one Phase 3 routing detection.
 
-**Verdict:** the Phase 2 link gain from the two duration-share features did **not** replicate on Phase 3 (same 11 events; link 1/13 with or without them). Pooled they add one link event (2/19 vs 1/19) but lose a routing event (1/8 vs 2/8) and have higher FP/day (2.77 vs 0.44 for the full block). The full NetFlow block is the promising **v0.3 candidate for prospective multi-site validation**; the deployed primary bundle stays the frozen 54-feature v0.1 model until then.
+**Verdict on Chengdu:** the Phase 2 link gain from the two duration-share features did **not** replicate on Phase 3 (same 11 events; link 1/13 with or without them). Pooled they add one link event (2/19 vs 1/19) but lose a routing event (1/8 vs 2/8) and have higher FP/day (2.77 vs 0.44 for the full block). The full NetFlow block therefore advanced to the **prospective multi-site validation** below.
+
+### Prospective zero-shot multi-site validation (v0.2 addendum)
+
+Both frozen Chengdu-trained models were scored unchanged on Phase 2 of four untouched sites (device IDs mapped to canonical Chengdu roles; no site-specific fitting or threshold calibration). Full protocol and event-level diffs: [docs/MULTISITE_VALIDATION.md](docs/MULTISITE_VALIDATION.md), `reports/multisite_validation.json`, `reports/multisite_validation_summary.csv`.
+
+| Site (incidents) | Model | PR-AUC | Events | Firewall | Link | Resource | Routing | FP/day |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Guangzhou (19) | Frozen primary | 0.3642 | 5/19 | 0/3 | 0/3 | 5/6 | 0/7 | 7.27 |
+| Guangzhou (19) | NetFlow candidate | **0.4022** | **6/19** | 0/3 | 0/3 | 5/6 | **1/7** | **4.01** |
+| Nanjing (11) | Frozen primary | 0.2136 | **6/11** | **1/3** | 0/3 | 4/4 | **1/1** | 7.44 |
+| Nanjing (11) | NetFlow candidate | **0.2305** | 4/11 | 0/3 | 0/3 | 4/4 | 0/1 | **4.08** |
+| Shenyang (16) | Frozen primary | 0.2064 | 2/16 | 0/5 | 0/4 | 2/4 | 0/3 | 3.67 |
+| Shenyang (16) | NetFlow candidate | **0.2459** | **3/16** | **1/5** | 0/4 | 2/4 | 0/3 | **1.03** |
+| Xian (14) | Frozen primary | 0.2874 | 6/14 | **1/4** | 0/3 | 5/5 | 0/2 | 27.77 |
+| Xian (14) | NetFlow candidate | **0.5406** | **7/14** | **1/4** | 0/3 | 5/5 | **1/2** | **7.35** |
+| **Pooled (60)** | **Frozen primary** | 0.2537 | 19/60 | 2/15 | 0/13 | 16/19 | 1/13 | 11.54 |
+| **Pooled (60)** | **NetFlow candidate** | **0.3587** | **20/60** | 2/15 | 0/13 | 16/19 | **2/13** | **4.11** |
+
+**Multi-site verdict:** the candidate beats the frozen primary on PR-AUC and FP/day at **all four sites** (pooled PR-AUC 0.254 -> 0.359; FP/day 11.54 -> 4.11; minute precision 0.304 -> 0.597). But event recall increases by only one pooled routing incident (19 -> 20 of 60), firewall stays 2/15 with different events caught, **link is 0/13 for both**, and RCA among detected events is lower for the candidate (top-1 75.0% vs 84.2%). Zero-shot false alarms remain elevated for both relative to Chengdu calibration, so per-site normal-only threshold calibration is still required. The candidate is the preferred v0.3 candidate on ranking/false alarms; the deployed primary stays the frozen 54-feature bundle and no link/firewall recall gain is claimed.
 
 ![Model comparison](reports/figures/model_comparison.png)
 
@@ -118,13 +138,20 @@ python scripts/fetch_data.py --phase 1 --site chengdu --part 1
 python scripts/fetch_data.py --phase 2 --site chengdu --part all
 python scripts/fetch_data.py --phase 3 --site chengdu --part all
 
+# Optional: unseen Phase 2 sites for zero-shot multi-site validation.
+for s in guangzhou nanjing shenyang xian; do
+  python scripts/fetch_data.py --phase 2 --site "$s" --part all
+done
+
 python -m ntad.pipeline          # features -> train -> evaluate -> reports + artifacts
 python scripts/validate_holdout.py --train-phase 1 --test-phase 3 --site chengdu  # confirmatory holdout + ablation
 python scripts/summarize_holdouts.py  # pooled two-holdout table
+python scripts/fit_netflow_candidate.py  # fit 86-feature candidate on Chengdu Phase 1 normal minutes
+python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite
 python -m unittest discover -s tests -v
 ```
 
-On Windows PowerShell, set `$env:PYTHONPATH='src'` if you run modules without installing the package. The pipeline downloads nothing itself; cached feature tables under `artifacts/` are reused when present. Old cached feature tables without the NetFlow columns are rebuilt automatically. Use `python -m ntad.pipeline --rebuild-features` to force rebuilding from `data/ext/`; this streams the multi-GB NetFlow CSVs in chunks and takes several minutes.
+On Windows PowerShell, set `$env:PYTHONPATH='src'` if you run modules without installing the package. The pipeline downloads nothing itself; cached feature tables under `artifacts/` are reused when present. Old cached feature tables without the NetFlow columns are rebuilt automatically. Use `python -m ntad.pipeline --rebuild-features` to force rebuilding from `data/ext/`; this streams the multi-GB NetFlow CSVs in chunks and takes several minutes. `scripts/fetch_data.py` falls back to direct GitHub release asset URLs if the unauthenticated release API is rate-limited.
 
 ### Serve the API and dashboard
 
@@ -151,10 +178,12 @@ This was validated with the local uvicorn servers; the Docker image was not buil
 
 ```text
 network-telemetry-anomaly/
-├── scripts/                   # fetch_data.py (download/extract), validate_holdout.py (frozen holdout validation)
+├── scripts/                   # fetch_data.py, validate_holdout.py, summarize_holdouts.py,
+│                              # fit_netflow_candidate.py, validate_multisite.py
 ├── src/ntad/
 │   ├── features.py            # per-device-minute feature engineering (54 primary + 32 NetFlow signals)
 │   ├── ablation.py            # fixed-threshold NetFlow modality ablation
+│   ├── multisite.py           # role-based device canonicalization + pooled multi-site metrics
 │   ├── detectors.py           # robust z baseline + per-device Isolation Forest (EMA)
 │   ├── supervised.py          # experimental site-level HGB + time-block OOF
 │   ├── triage.py              # experimental fault-family classifier
@@ -163,9 +192,9 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 13 unittest cases (features, detectors, metrics, API, NetFlow aggregates)
-├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md
+├── tests/                     # 15 unittest cases (features, detectors, metrics, API, NetFlow, multi-site helpers)
+├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, figures
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -179,9 +208,10 @@ network-telemetry-anomaly/
 
 ## Limitations and what I would do next
 
-- Single site (Chengdu) with two temporal holdouts (14 + 43 incidents); confidence intervals are wide and multi-site validation is required before any generalization claim.
+- Two unseen Chengdu phases (14 + 43 incidents) plus zero-shot validation on four unseen sites (60 incidents); per-site incident counts are small and confidence intervals are wide.
 - Primary recall is low (15/57 pooled; link 1/19, firewall 0/9) at the conservative threshold. On Phase 2 lowering `alpha` to 0.002 raised recall to 5/14 but also raised false alarms to 12.3/day — see `reports/metrics.json`.
 - The full 32-feature NetFlow block is a promising v0.3 candidate, not yet the primary: pooled events 16/57 vs 15/57, firewall 1/9 vs 0/9, FP/day 3.26 -> 0.44, but Phase 2 PR-AUC fell (0.268 -> 0.206). The duration-share link gain from Phase 2 (0/6 -> 1/6) did not replicate on Phase 3 (1/13 either way). Service KPIs and topology-graph context remain untested.
+- Zero-shot multi-site validation (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents): the candidate beats the frozen primary on PR-AUC and FP/day at all four sites (pooled PR-AUC 0.254 -> 0.359, FP/day 11.54 -> 4.11, precision 0.304 -> 0.597), but pooled events only move 19 -> 20/60, firewall stays 2/15, link is 0/13 for both and RCA among detected events is lower. Zero-shot FP/day is still elevated versus Chengdu, so per-site normal-only threshold calibration is required before promotion or any cross-site production claim.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
@@ -190,6 +220,7 @@ network-telemetry-anomaly/
 - Built a leakage-aware network telemetry anomaly detection pipeline on the AIOps 2026 benchmark: engineered 54 host/interface/routing signals across 181k device-minutes, trained per-device Isolation Forests on normal data only, and evaluated on a later unseen phase.
 - Achieved external PR-AUC 0.268 vs 0.0172 base rate, detected 4/14 incidents at 1.31 false alarms/day, mean detection latency 6.1 minutes, and identified the labelled root-cause device as top-1 for all 4 detected incidents.
 - Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), validated on two unseen Chengdu phases (57 incidents), and ran a fixed-threshold NetFlow ablation showing a pooled firewall gain (0/9 → 1/9) and 3.26 → 0.44 false alarms/day, while the Phase 2 link gain did not replicate on Phase 3.
+- Prospectively validated the NetFlow candidate zero-shot on four additional sites (60 incidents): PR-AUC rose 0.254 → 0.359 and false alarms/day fell 11.54 → 4.11 at all four sites, while pooled event recall moved only 19 → 20/60 and link recall stayed 0/13 for both models — kept the frozen primary as default pending per-site threshold calibration.
 
 ## Citation
 

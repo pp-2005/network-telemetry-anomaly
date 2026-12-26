@@ -151,10 +151,12 @@ and the **same pre-specified ablation variants**, fitted on Phase 1 only.
   at 11/43 events and 1/13 link with or without the two shares. Pooled, duration
   shares move link 1/19 -> 2/19 but routing 2/8 -> 1/8 and FP/day only 3.26 ->
   2.77, while the full block has the lowest FP/day and catches the firewall event.
-- **Updated decision:** the full 32-feature NetFlow block is the **v0.3 candidate**
-  for prospective multi-site validation. The frozen 54-feature bundle remains
-  the deployed primary until that validation; Phase 3 is a single site and the
-  pooled event-recall gain is one firewall incident (1/9 vs 0/9).
+- **Updated decision after Phase 3:** the full 32-feature NetFlow block became
+  the **v0.3 candidate** for prospective multi-site validation. The frozen
+  54-feature bundle stayed the deployed primary; Phase 3 is a single site and
+  the pooled event-recall gain was one firewall incident (1/9 vs 0/9). The
+  multi-site validation below then tested both bundles zero-shot on four more
+  sites.
 
 ## What to try next
 
@@ -165,5 +167,31 @@ and the **same pre-specified ablation variants**, fitted on Phase 1 only.
   operating point on this single 7-day external phase.
 - Run a prospective multi-site validation of the frozen primary vs the full
   NetFlow candidate (the next blocker for promoting it to primary).
+
+## Prospective multi-site validation (v0.2 addendum)
+
+The frozen 54-feature primary and the frozen 86-feature full-NetFlow candidate
+were scored zero-shot (no target-site fitting or threshold tuning, device IDs
+mapped by role) on Phase 2 of four additional sites: Guangzhou, Nanjing,
+Shenyang and Xian (362,860 device-minutes, 60 incidents). Full protocol and
+event-level diffs are in [MULTISITE_VALIDATION.md](MULTISITE_VALIDATION.md).
+
+| Metric (4 sites, 60 incidents) | Frozen primary | Full-NetFlow candidate |
+|---|---:|---:|
+| PR-AUC (pooled site-minutes) | 0.2537 | **0.3587** |
+| Events detected | 19/60 | **20/60** |
+| Firewall / link / resource / routing | 2/15 · 0/13 · 16/19 · 1/13 | 2/15 · 0/13 · 16/19 · **2/13** |
+| False alarms per day | 11.54 | **4.11** |
+| Minute precision / recall | 0.304 / 0.295 | **0.597 / 0.309** |
+| Top-1 / top-3 RCA among detected | 84.2% / 89.5% | 75.0% / 80.0% |
+
+The candidate's PR-AUC and FP/day advantages replicate at **all four** sites
+(PR-AUC 0.364→0.402, 0.214→0.231, 0.206→0.246, 0.287→0.541; FP/day 7.27→4.01,
+7.44→4.08, 3.67→1.03, 27.77→7.35). But pooled event recall moves only 19 → 20
+of 60, firewall stays 2/15 (different incidents), link stays **0/13 for both**,
+and candidate RCA among detected events is lower. Zero-shot FP/day is still
+high relative to Chengdu; the candidate is the preferred v0.3 candidate on
+ranking/false alarms, but is not promoted automatically and the default stays
+the frozen 54-feature bundle pending per-site normal-only threshold calibration.
 - If combining modalities, calibrate each modality score separately on Phase 1
   and report incremental recall at a fixed false-alarm budget.

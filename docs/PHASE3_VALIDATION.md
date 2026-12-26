@@ -97,6 +97,12 @@ Distinct windows are simply pooled; FP/day is weighted by normal hours.
   and the pooled recall gain is one event (firewall 1/9 vs 0/9) even though the
   false-alarm reduction is consistent and large.
 - The primary bundle (54 features) stays frozen as the deployed default.
+- Follow-up [MULTISITE_VALIDATION.md](MULTISITE_VALIDATION.md): zero-shot
+  prediction on four additional unseen sites (60 incidents) confirms the full
+  NetFlow candidate's PR-AUC and false-alarm advantage at every site (pooled
+  PR-AUC 0.2537 → 0.3587, FP/day 11.54 → 4.11), while pooled events move only
+  19 → 20/60 and link recall is 0/13 for both. The candidate remains preferred
+  v0.3 candidate, not promoted; per-site calibration is the next step.
 - Caveats: Phase 3 follows the Phase 2-informed duration design, so it is a
   confirmatory test for the frozen primary and pre-specified variants, not a
   fully pre-registered test of the NetFlow hypothesis; only Chengdu is covered;
