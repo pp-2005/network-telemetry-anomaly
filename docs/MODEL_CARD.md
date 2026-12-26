@@ -77,6 +77,22 @@ Both bundles (54-feature primary and 86-feature full-NetFlow candidate), fitted 
 
 The candidate has higher PR-AUC and lower FP/day at **every** site (per-site PR-AUC 0.364→0.402, 0.214→0.231, 0.206→0.246, 0.287→0.541; FP/day 7.27→4.01, 7.44→4.08, 3.67→1.03, 27.77→7.35), but pooled event recall gains only one routing incident, firewall count is equal with different incidents caught, and link detection is zero for both. RCA among detected events is lower for the candidate. Zero-shot FP/day remains elevated relative to Chengdu, so per-site normal-only calibration is still required before promotion; the default remains the frozen 54-feature bundle.
 
+### Per-site local calibration (v0.2 addendum)
+
+Forests stay frozen; each site's per-device percentile reference is rebuilt from its Phase 1 calibration window and applied to Phase 2. `normal_only` excludes Phase 1 labelled incident windows + cooldown from the calibration reference only (Phase 2 labels untouched); `label_free` uses all Phase 1 minutes. Full protocol: `docs/LOCAL_CALIBRATION.md`.
+
+| Calibration | Model | PR-AUC | Events | Firewall | Link | Resource | Routing | FP/day | Min precision | Min recall | Top-1 RCA (detected) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| zero-shot | Primary | 0.2537 | 19/60 | 2/15 | 0/13 | 16/19 | 1/13 | 11.54 | 0.304 | 0.295 | 84.2% |
+| zero-shot | NetFlow candidate | 0.3587 | 20/60 | 2/15 | 0/13 | 16/19 | 2/13 | 4.11 | 0.597 | 0.309 | 75.0% |
+| local normal_only | Primary | 0.3868 | 22/60 | 5/15 | 0/13 | 17/19 | 0/13 | 2.65 | 0.724 | 0.335 | 90.9% |
+| **local normal_only** | **NetFlow candidate** | **0.4165** | **24/60** | **6/15** | 0/13 | 17/19 | 1/13 | **2.53** | **0.741** | **0.357** | 87.5% |
+| local label_free | Primary | 0.3349 | 11/60 | 0/15 | 0/13 | 11/19 | 0/13 | 0.40 | 0.800 | 0.152 | 90.9% |
+| local label_free | NetFlow candidate | 0.3746 | 13/60 | 1/15 | 0/13 | 11/19 | 1/13 | 0.37 | 0.813 | 0.161 | 76.9% |
+
+- Local normal-only calibration raises candidate recall 20 -> 24/60 and cuts FP/day 4.11 -> 2.53 (primary 19 -> 22/60 and 11.54 -> 2.65). Under the same calibration the candidate edges the primary on events (+2), firewall (6 vs 5/15), PR-AUC (0.4165 vs 0.3868), precision and recall, with slightly lower top-1 RCA. Link remains **0/13 for both**, firewall is still only 6/15, and Nanjing regresses to 2/11 with 5.4-5.5 FP/day.
+- Label-free calibration using all Phase 1 minutes over-corrects (FP ~0.4/day but recall collapses to 11-13/60) because incident scores contaminate the reference tail. Candidate remains preferred v0.3 candidate; not auto-promoted; default remains the frozen 54-feature bundle. Next blocker: contamination-robust local calibration without calibration labels (or a verified clean baseline window), Nanjing diagnosis, and link-specific features.
+
 ## Known failure modes
 - Link delay/loss and firewall policy/rate-limit faults often show no distinctive host/interface/routing deviation within the selected threshold. NetFlow aggregates only partially address this: pooled link recall is 1/19 either way; the full block raises pooled firewall recall only to 1/9, and the Phase 2 duration-share link gain did not replicate on Phase 3.
 - NetFlow aggregate features can change Isolation Forest ranking in both directions: on Phase 2 the full block lowered events 4/14 -> 3/14 and PR-AUC 0.268 -> 0.206; on Phase 3 it raised events 11/43 -> 13/43 and PR-AUC 0.2985 -> 0.3941 while cutting FP/day 4.23 -> 0.44.
@@ -95,4 +111,5 @@ The candidate has higher PR-AUC and lower FP/day at **every** site (per-site PR-
 - Random seeds fixed; pure Python/scikit-learn/pandas; unit tests run without downloading data.
 - Regenerate all metrics with `python -m ntad.pipeline`; output `reports/metrics.json`, `reports/netflow_ablation.csv` and `artifacts/model.joblib`. Re-run the frozen holdout check with `python scripts/validate_holdout.py --train-phase 1 --test-phase 3 --site chengdu` (outputs `reports/phase3_holdout.json` and `reports/phase3_holdout_ablation.csv`). Use `--rebuild-features` to recompute the NetFlow aggregates from raw CSV.
 - Fit the frozen NetFlow candidate with `python scripts/fit_netflow_candidate.py` and reproduce the zero-shot multi-site report with `python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite` (outputs `reports/multisite_validation.json`, `.csv`, `_summary.csv`, `_events.csv`).
+- Reproduce the local percentile calibration study with `python scripts/calibrate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix calibrated_multisite` (outputs `reports/calibrated_multisite_validation.json`, `.csv`, `_summary.csv`, `_events.csv`).
 - Version: 0.2.0 (pipeline); primary detector artifact remains conceptually v0.1. Any retraining with new phases/sites must repeat temporal or spatial holdout evaluation.

@@ -114,6 +114,18 @@ Candidate gains and losses relative to the frozen primary (same threshold):
   **primary candidate** on ranking and false-alarm evidence (prospective,
   four sites), but it is **not promoted automatically** here: it did not
   improve link or firewall recall zero-shot, and its event-recall edge is one
-  incident with site-level losses. Next step before promotion is per-site
-  unsupervised threshold calibration (normal-only) plus targeted link/firewall
-  work; keep the frozen 54-feature bundle as the default meanwhile.
+  incident with site-level losses, and zero-shot FP/day is still elevated.
+  Follow-up per-site local calibration is in
+  [LOCAL_CALIBRATION.md](LOCAL_CALIBRATION.md); the frozen 54-feature bundle
+  remains the default meanwhile.
+
+## Follow-up: per-site local calibration
+
+Rebuilding only the per-device percentile reference from each site's Phase 1
+calibration window (forests frozen) improves both models. With the normal-only
+Phase 1 reference, the candidate reaches 24/60 events, firewall 6/15, PR-AUC
+0.4165 and 2.53 FP/day vs primary 22/60, 5/15, 0.3868 and 2.65. Link stays
+0/13 for both; label-free all-Phase-1 calibration over-corrects to 11-13/60
+recall because incident scores contaminate the reference tail. The candidate
+remains the preferred v0.3 candidate, not auto-promoted. See
+[LOCAL_CALIBRATION.md](LOCAL_CALIBRATION.md).

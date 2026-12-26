@@ -159,6 +159,15 @@ class IsolationForestDetector:
         )
         return work["smooth"].reindex(df.index)
 
+    def score_parts(self, df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+        """Return (raw, causal-EMA-smoothed) scores from one forest pass."""
+        raw = self.raw_scores(df)
+        return raw, self._smooth(df, raw)
+
+    def smoothed_scores(self, df: pd.DataFrame) -> pd.Series:
+        """Public accessor for causal EMA scores, used by local calibration."""
+        return self.score_parts(df)[1]
+
     def score_frame(self, df: pd.DataFrame) -> pd.DataFrame:
         raw = self.raw_scores(df)
         smoothed = self._smooth(df, raw)

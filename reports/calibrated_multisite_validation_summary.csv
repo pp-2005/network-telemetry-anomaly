@@ -1,0 +1,5 @@
+model,calibration,site,n_features,n_minutes,n_events,events_detected,event_recall,pr_auc,roc_auc,false_alarms_per_day,minute_precision,minute_recall,latency_mean_min,latency_median_min,rca_top1,rca_top3,link_detected,link_n,firewall_detected,firewall_n,resource_detected,resource_n,routing_detected,routing_n,service_detected,service_n,sites
+primary,normal_only,POOLED,54,40320,60,22,0.3667,0.3868,0.7078,2.65,0.724,0.335,3.57,3.06,0.909,0.909,0,13,5,15,17,19,0,13,0,0,4
+primary,label_free,POOLED,54,40320,60,11,0.1833,0.3349,0.7072,0.4,0.8,0.152,3.4,2.87,0.909,0.909,0,13,0,15,11,19,0,13,0,0,4
+netflow_candidate,normal_only,POOLED,86,40320,60,24,0.4,0.4165,0.7402,2.53,0.741,0.357,3.52,2.94,0.875,0.917,0,13,6,15,17,19,1,13,0,0,4
+netflow_candidate,label_free,POOLED,86,40320,60,13,0.2167,0.3746,0.7388,0.37,0.813,0.161,4.18,3.62,0.769,0.846,0,13,1,15,11,19,1,13,0,0,4

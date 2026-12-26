@@ -4,7 +4,7 @@
 
 A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
 
-> Status: v0.2 research prototype. The 54-feature primary bundle is unchanged from v0.1 and is validated on two unseen Chengdu phases (14 + 43 incidents) plus four additional unseen sites in zero-shot validation (60 incidents). The 86-feature full-NetFlow candidate is the preferred v0.3 candidate on ranking and false alarms, but is not promoted automatically. See [Limitations](#limitations-and-what-i-would-do-next).
+> Status: v0.2 research prototype. The 54-feature primary bundle is unchanged from v0.1 and is validated on two unseen Chengdu phases (14 + 43 incidents) plus four additional unseen sites (60 incidents) in zero-shot validation and per-site local calibration. Local normal-only percentile calibration improves both models; after it the 86-feature NetFlow candidate reaches 24/60 events, firewall 6/15 and 2.53 FP/day vs primary 22/60, 5/15 and 2.65. The candidate is the preferred v0.3 candidate but is not promoted automatically. See [Limitations](#limitations-and-what-i-would-do-next).
 
 ![External-phase anomaly score timeline](reports/figures/timeline_external.png)
 
@@ -101,6 +101,21 @@ Both frozen Chengdu-trained models were scored unchanged on Phase 2 of four unto
 
 **Multi-site verdict:** the candidate beats the frozen primary on PR-AUC and FP/day at **all four sites** (pooled PR-AUC 0.254 -> 0.359; FP/day 11.54 -> 4.11; minute precision 0.304 -> 0.597). But event recall increases by only one pooled routing incident (19 -> 20 of 60), firewall stays 2/15 with different events caught, **link is 0/13 for both**, and RCA among detected events is lower for the candidate (top-1 75.0% vs 84.2%). Zero-shot false alarms remain elevated for both relative to Chengdu calibration, so per-site normal-only threshold calibration is still required. The candidate is the preferred v0.3 candidate on ranking/false alarms; the deployed primary stays the frozen 54-feature bundle and no link/firewall recall gain is claimed.
 
+### Per-site local calibration (v0.2 addendum)
+
+The frozen forests were kept unchanged; only each site's per-device percentile reference was rebuilt from its earlier **Phase 1** calibration window and applied to the **Phase 2** holdout. `normal_only` excludes that site's Phase 1 incident windows + 3-minute cooldown from the reference only (no Phase 2 labels used); `label_free` uses every Phase 1 minute. Protocol and per-site tables: [docs/LOCAL_CALIBRATION.md](docs/LOCAL_CALIBRATION.md), `reports/calibrated_multisite_validation.json`, `reports/calibrated_multisite_validation_summary.csv`.
+
+| Calibration | Model | PR-AUC | Events | Firewall | Link | Resource | Routing | FP/day | Min precision | Min recall |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| zero-shot | Primary | 0.2537 | 19/60 | 2/15 | 0/13 | 16/19 | 1/13 | 11.54 | 0.304 | 0.295 |
+| zero-shot | NetFlow candidate | 0.3587 | 20/60 | 2/15 | 0/13 | 16/19 | 2/13 | 4.11 | 0.597 | 0.309 |
+| local normal_only | Primary | 0.3868 | 22/60 | 5/15 | 0/13 | 17/19 | 0/13 | 2.65 | 0.724 | 0.335 |
+| **local normal_only** | **NetFlow candidate** | **0.4165** | **24/60** | **6/15** | 0/13 | 17/19 | 1/13 | **2.53** | **0.741** | **0.357** |
+| local label_free | Primary | 0.3349 | 11/60 | 0/15 | 0/13 | 11/19 | 0/13 | 0.40 | 0.800 | 0.152 |
+| local label_free | NetFlow candidate | 0.3746 | 13/60 | 1/15 | 0/13 | 11/19 | 1/13 | 0.37 | 0.813 | 0.161 |
+
+**Local calibration verdict:** normal-only per-site calibration fixes most of the zero-shot threshold shift for both models (primary 19 -> 22/60 events and 11.54 -> 2.65 FP/day; candidate 20 -> 24/60 and 4.11 -> 2.53). Under the same calibration the candidate keeps a small edge: +2 events (one firewall on Xian, one routing on Guangzhou), PR-AUC 0.4165 vs 0.3868, precision 0.741 vs 0.724, recall 0.357 vs 0.335, with slightly lower top-1 RCA (87.5% vs 90.9%). **Link remains 0/13 for both**, firewall recall is still only 6/15, and Nanjing regresses to 2/11 with 5.4-5.5 FP/day. Label-free calibration using all Phase 1 minutes over-corrects (FP ~0.4/day but recall collapses to 11-13/60) because incident scores contaminate the reference tail. No automatic promotion: candidate remains preferred v0.3 candidate; the deployed default stays the frozen 54-feature bundle.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -148,6 +163,7 @@ python scripts/validate_holdout.py --train-phase 1 --test-phase 3 --site chengdu
 python scripts/summarize_holdouts.py  # pooled two-holdout table
 python scripts/fit_netflow_candidate.py  # fit 86-feature candidate on Chengdu Phase 1 normal minutes
 python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite
+python scripts/calibrate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix calibrated_multisite
 python -m unittest discover -s tests -v
 ```
 
@@ -179,11 +195,12 @@ This was validated with the local uvicorn servers; the Docker image was not buil
 ```text
 network-telemetry-anomaly/
 ├── scripts/                   # fetch_data.py, validate_holdout.py, summarize_holdouts.py,
-│                              # fit_netflow_candidate.py, validate_multisite.py
+│                              # fit_netflow_candidate.py, validate_multisite.py, calibrate_multisite.py
 ├── src/ntad/
 │   ├── features.py            # per-device-minute feature engineering (54 primary + 32 NetFlow signals)
 │   ├── ablation.py            # fixed-threshold NetFlow modality ablation
 │   ├── multisite.py           # role-based device canonicalization + pooled multi-site metrics
+│   ├── calibration.py         # per-site local percentile reference calibration
 │   ├── detectors.py           # robust z baseline + per-device Isolation Forest (EMA)
 │   ├── supervised.py          # experimental site-level HGB + time-block OOF
 │   ├── triage.py              # experimental fault-family classifier
@@ -192,9 +209,9 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 15 unittest cases (features, detectors, metrics, API, NetFlow, multi-site helpers)
-├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md
+├── tests/                     # 16 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration helpers)
+├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, figures
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -212,6 +229,7 @@ network-telemetry-anomaly/
 - Primary recall is low (15/57 pooled; link 1/19, firewall 0/9) at the conservative threshold. On Phase 2 lowering `alpha` to 0.002 raised recall to 5/14 but also raised false alarms to 12.3/day — see `reports/metrics.json`.
 - The full 32-feature NetFlow block is a promising v0.3 candidate, not yet the primary: pooled events 16/57 vs 15/57, firewall 1/9 vs 0/9, FP/day 3.26 -> 0.44, but Phase 2 PR-AUC fell (0.268 -> 0.206). The duration-share link gain from Phase 2 (0/6 -> 1/6) did not replicate on Phase 3 (1/13 either way). Service KPIs and topology-graph context remain untested.
 - Zero-shot multi-site validation (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents): the candidate beats the frozen primary on PR-AUC and FP/day at all four sites (pooled PR-AUC 0.254 -> 0.359, FP/day 11.54 -> 4.11, precision 0.304 -> 0.597), but pooled events only move 19 -> 20/60, firewall stays 2/15, link is 0/13 for both and RCA among detected events is lower. Zero-shot FP/day is still elevated versus Chengdu, so per-site normal-only threshold calibration is required before promotion or any cross-site production claim.
+- Local normal-only percentile calibration (Phase 1 reference, forests frozen) improves both models: candidate 20 -> 24/60 events, firewall 2 -> 6/15, FP/day 4.11 -> 2.53, PR-AUC 0.359 -> 0.417; primary 19 -> 22/60, firewall 2 -> 5/15, FP/day 11.54 -> 2.65. Candidate edges primary under the same calibration but link stays 0/13 for both, Nanjing regresses to 2/11, and normal_only uses calibration-period incident labels for exclusion; label-free calibration over-corrects (11-13/60 recall). Per-site calibration without calibration labels (clean baseline or contamination-robust tail fit) and link-specific features are the next blockers.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
@@ -221,6 +239,7 @@ network-telemetry-anomaly/
 - Achieved external PR-AUC 0.268 vs 0.0172 base rate, detected 4/14 incidents at 1.31 false alarms/day, mean detection latency 6.1 minutes, and identified the labelled root-cause device as top-1 for all 4 detected incidents.
 - Caught a supervised overfitting trap (in-sample PR-AUC 0.998 → time-block OOF 0.133), validated on two unseen Chengdu phases (57 incidents), and ran a fixed-threshold NetFlow ablation showing a pooled firewall gain (0/9 → 1/9) and 3.26 → 0.44 false alarms/day, while the Phase 2 link gain did not replicate on Phase 3.
 - Prospectively validated the NetFlow candidate zero-shot on four additional sites (60 incidents): PR-AUC rose 0.254 → 0.359 and false alarms/day fell 11.54 → 4.11 at all four sites, while pooled event recall moved only 19 → 20/60 and link recall stayed 0/13 for both models — kept the frozen primary as default pending per-site threshold calibration.
+- Added per-site local percentile calibration (forests frozen, Phase 1 normal-only reference): candidate reached 24/60 events, firewall 6/15, PR-AUC 0.417 and 2.53 false alarms/day vs primary 22/60, 5/15, 0.387 and 2.65; link stayed 0/13 and label-free calibration over-corrected (13/60 recall), so no automatic promotion.
 
 ## Citation
 

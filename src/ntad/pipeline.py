@@ -341,8 +341,8 @@ def run(train_phase: int = 1, test_phase: int = 2, site: str = "chengdu", rebuil
             "note": supervised_experiment["note"],
         },
         "caveats": [
-            "Two Chengdu holdouts (14 and 43 incidents) plus zero-shot validation on four additional sites (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents, 362,860 device-minutes); per-site calibration and the remaining three sites are future work.",
-            "NetFlow candidate (86 features) beats the frozen 54-feature primary on PR-AUC and FP/day at all four unseen sites zero-shot (pooled PR-AUC 0.359 vs 0.254, FP/day 4.11 vs 11.54), but pooled events only 20 vs 19/60, link 0/13 both and firewall 2/15 both. It is the preferred v0.3 candidate pending per-site calibration, not auto-promoted; the deployed primary remains the frozen 54-feature bundle. See docs/MULTISITE_VALIDATION.md.",
+            "Two Chengdu holdouts (14 and 43 incidents) plus zero-shot and locally calibrated validation on four additional sites (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents, 362,860 device-minutes); contamination-robust calibration and the remaining three sites are future work.",
+            "Under per-site normal-only percentile calibration (Phase 1 reference, forests frozen) the 86-feature NetFlow candidate reaches 24/60 events, firewall 6/15, PR-AUC 0.4165 and 2.53 FP/day vs frozen primary 22/60, 5/15, 0.3868 and 2.65; link is 0/13 for both and label-free calibration over-corrects (13/60 recall). Candidate is preferred v0.3 candidate, not auto-promoted; deployed primary remains the frozen 54-feature bundle. See docs/LOCAL_CALIBRATION.md.",
             "Service KPI telemetry is still omitted; link/firewall faults remain underrepresented in host metrics.",
             "Fault-family triage uses only 34 training events and is exploratory, not production-ready.",
             "Upstream benchmark repository has no explicit LICENSE/CITATION file; do not redistribute raw data.",
