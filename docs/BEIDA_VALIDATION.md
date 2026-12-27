@@ -109,3 +109,7 @@ python scripts/evaluate_feature_adaptation.py --sites beida --methods affine,qua
 
 Reports: `reports/beida_validation*`, `reports/beida_calibrated_validation*`,
 `reports/feature_adaptation_beida_validation.*`.
+
+## Follow-up: Shanghai confirmatory check
+
+A second pre-registered check on Shanghai did **not** satisfy the rule: candidate affine+localcal 11/23 events, PR 0.4038, FP 2.08/day vs baseline 6/23, 0.2740, 0.60/day (FP +1.48 > allowed +1.0). Beida's positive result is therefore not a general confirmation; see [SHANGHAI_VALIDATION.md](SHANGHAI_VALIDATION.md).

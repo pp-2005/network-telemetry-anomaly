@@ -185,3 +185,7 @@ primary 22/60, candidate 24/60; Wuhan baseline was 2/20 both.
 ## External follow-up: Beida fresh-site check
 
 A pre-registered test on fresh site Beida confirmed the candidate direction: affine+localcal candidate 7/17 events, PR-AUC 0.4396, FP 2.38/day vs baseline local normal_only 3/17, 0.1708, 2.53; decision rule passed. Still link 0/4, routing 0/1, one site only; no promotion. See [BEIDA_VALIDATION.md](BEIDA_VALIDATION.md) and [PREREGISTRATION_BEIDA.md](PREREGISTRATION_BEIDA.md).
+
+## Fresh-site results: Beida and Shanghai
+
+Beida (pre-registered) passed the rule for affine+localcal: candidate 7/17, PR 0.4396, FP 2.38/day vs baseline 3/17, 0.1708, 2.53. Shanghai (pre-registered) did **not**: candidate 11/23, PR 0.4038, FP 2.08/day vs baseline 6/23, 0.2740, 0.60 (+1.48 > allowed +1.0). Fresh-site evidence is mixed; no promotion. See [BEIDA_VALIDATION.md](BEIDA_VALIDATION.md) and [SHANGHAI_VALIDATION.md](SHANGHAI_VALIDATION.md).

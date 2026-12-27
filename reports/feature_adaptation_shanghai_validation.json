@@ -1,0 +1,860 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-27T21:46:03.356886+00:00",
+  "protocol": "Frozen forests from Chengdu Phase 1 normal; target-site feature alignment fitted from each site's Phase 1 normal minutes only (incident windows + cooldown excluded), applied to Phase 2 before frozen scoring; alpha 5e-4. affine = per device/feature median/MAD alignment to Chengdu reference with clipping +/-50 target robust units; quantile = empirical marginal rank map to Chengdu normal quantile (saturates at reference min/max). *_localcal keeps the aligned feature space and rebuilds the per-device score percentile reference from that site's aligned Phase 1 normal_only scores before thresholding. Neither variant fits forests on target data; Phase 2 labels are never used.",
+  "sites": [
+    "shanghai"
+  ],
+  "methods": [
+    "affine",
+    "quantile",
+    "affine_localcal",
+    "quantile_localcal"
+  ],
+  "pooled": {
+    "all_sites": {
+      "primary": {
+        "affine": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.34617572403489283,
+          "roc_auc": 0.7513752968184699,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 83,
+          "tp_minutes": 53,
+          "fp_minutes": 23,
+          "minute_precision": 0.6973684210526315,
+          "minute_recall": 0.15542521994134897,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 2,
+          "false_alarms_per_hour": 0.012409513960703207,
+          "false_alarms_per_day": 0.29782833505687695,
+          "n_events": 23,
+          "events_detected": 4,
+          "event_recall": 0.17391304347826086,
+          "latency_mean_min": 4.655,
+          "latency_median_min": 4.25,
+          "rca_top1_accuracy_detected": 1.0,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.17391304347826086,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "quantile": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.36496414436002506,
+          "roc_auc": 0.8646224226452401,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 144,
+          "tp_minutes": 91,
+          "fp_minutes": 40,
+          "minute_precision": 0.6946564885496184,
+          "minute_recall": 0.2668621700879765,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 15,
+          "false_alarms_per_hour": 0.09307135470527404,
+          "false_alarms_per_day": 2.233712512926577,
+          "n_events": 23,
+          "events_detected": 8,
+          "event_recall": 0.34782608695652173,
+          "latency_mean_min": 3.7437500000000004,
+          "latency_median_min": 4.095000000000001,
+          "rca_top1_accuracy_detected": 0.75,
+          "rca_top3_accuracy_detected": 0.875,
+          "root_device_alert_rate": 0.2608695652173913,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 7,
+              "detected": 5,
+              "recall": 0.7142857142857143
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "affine_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3932348211606048,
+          "roc_auc": 0.7733500228963417,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 180,
+          "tp_minutes": 121,
+          "fp_minutes": 46,
+          "minute_precision": 0.7245508982035929,
+          "minute_recall": 0.3548387096774194,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 11,
+          "false_alarms_per_hour": 0.06825232678386764,
+          "false_alarms_per_day": 1.6380558428128233,
+          "n_events": 23,
+          "events_detected": 9,
+          "event_recall": 0.391304347826087,
+          "latency_mean_min": 3.546666666666667,
+          "latency_median_min": 3.43,
+          "rca_top1_accuracy_detected": 0.7777777777777778,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "quantile_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3843799043115295,
+          "roc_auc": 0.86638134691142,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 163,
+          "tp_minutes": 105,
+          "fp_minutes": 45,
+          "minute_precision": 0.7,
+          "minute_recall": 0.30791788856304986,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 9,
+          "false_alarms_per_hour": 0.05584281282316443,
+          "false_alarms_per_day": 1.3402275077559462,
+          "n_events": 23,
+          "events_detected": 10,
+          "event_recall": 0.43478260869565216,
+          "latency_mean_min": 4.75,
+          "latency_median_min": 3.0949999999999998,
+          "rca_top1_accuracy_detected": 0.8,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 1,
+              "recall": 0.14285714285714285
+            }
+          }
+        }
+      },
+      "netflow_candidate": {
+        "affine": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3174121773581337,
+          "roc_auc": 0.790662993143228,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 200,
+          "tp_minutes": 73,
+          "fp_minutes": 118,
+          "minute_precision": 0.38219895287958117,
+          "minute_recall": 0.21407624633431085,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 8,
+          "false_alarms_per_hour": 0.04963805584281283,
+          "false_alarms_per_day": 1.1913133402275078,
+          "n_events": 23,
+          "events_detected": 6,
+          "event_recall": 0.2608695652173913,
+          "latency_mean_min": 3.896666666666667,
+          "latency_median_min": 3.0250000000000004,
+          "rca_top1_accuracy_detected": 0.6666666666666666,
+          "rca_top3_accuracy_detected": 0.6666666666666666,
+          "root_device_alert_rate": 0.17391304347826086,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        },
+        "quantile": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.37914568744900545,
+          "roc_auc": 0.8824711066363,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 298,
+          "tp_minutes": 118,
+          "fp_minutes": 163,
+          "minute_precision": 0.4199288256227758,
+          "minute_recall": 0.3460410557184751,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 28,
+          "false_alarms_per_hour": 0.1737331954498449,
+          "false_alarms_per_day": 4.169596690796277,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 2.9463636363636367,
+          "latency_median_min": 2.62,
+          "rca_top1_accuracy_detected": 0.5454545454545454,
+          "rca_top3_accuracy_detected": 0.6363636363636364,
+          "root_device_alert_rate": 0.2608695652173913,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 7,
+              "detected": 5,
+              "recall": 0.7142857142857143
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 3,
+              "recall": 0.42857142857142855
+            }
+          }
+        },
+        "affine_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.4037511951424488,
+          "roc_auc": 0.7971738939247363,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 242,
+          "tp_minutes": 134,
+          "fp_minutes": 95,
+          "minute_precision": 0.5851528384279476,
+          "minute_recall": 0.39296187683284456,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 14,
+          "false_alarms_per_hour": 0.08686659772492245,
+          "false_alarms_per_day": 2.0847983453981387,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 3.880000000000001,
+          "latency_median_min": 3.43,
+          "rca_top1_accuracy_detected": 0.7272727272727273,
+          "rca_top3_accuracy_detected": 0.7272727272727273,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        },
+        "quantile_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.458546492009461,
+          "roc_auc": 0.9020693137465997,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 177,
+          "tp_minutes": 117,
+          "fp_minutes": 45,
+          "minute_precision": 0.7222222222222222,
+          "minute_recall": 0.34310850439882695,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 9,
+          "false_alarms_per_hour": 0.05584281282316443,
+          "false_alarms_per_day": 1.3402275077559462,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 3.516363636363637,
+          "latency_median_min": 3.12,
+          "rca_top1_accuracy_detected": 0.7272727272727273,
+          "rca_top3_accuracy_detected": 0.8181818181818182,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        }
+      }
+    },
+    "four_original_sites": {
+      "primary": {
+        "affine": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.34617572403489283,
+          "roc_auc": 0.7513752968184699,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 83,
+          "tp_minutes": 53,
+          "fp_minutes": 23,
+          "minute_precision": 0.6973684210526315,
+          "minute_recall": 0.15542521994134897,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 2,
+          "false_alarms_per_hour": 0.012409513960703207,
+          "false_alarms_per_day": 0.29782833505687695,
+          "n_events": 23,
+          "events_detected": 4,
+          "event_recall": 0.17391304347826086,
+          "latency_mean_min": 4.655,
+          "latency_median_min": 4.25,
+          "rca_top1_accuracy_detected": 1.0,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.17391304347826086,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "quantile": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.36496414436002506,
+          "roc_auc": 0.8646224226452401,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 144,
+          "tp_minutes": 91,
+          "fp_minutes": 40,
+          "minute_precision": 0.6946564885496184,
+          "minute_recall": 0.2668621700879765,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 15,
+          "false_alarms_per_hour": 0.09307135470527404,
+          "false_alarms_per_day": 2.233712512926577,
+          "n_events": 23,
+          "events_detected": 8,
+          "event_recall": 0.34782608695652173,
+          "latency_mean_min": 3.7437500000000004,
+          "latency_median_min": 4.095000000000001,
+          "rca_top1_accuracy_detected": 0.75,
+          "rca_top3_accuracy_detected": 0.875,
+          "root_device_alert_rate": 0.2608695652173913,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 7,
+              "detected": 5,
+              "recall": 0.7142857142857143
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "affine_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3932348211606048,
+          "roc_auc": 0.7733500228963417,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 180,
+          "tp_minutes": 121,
+          "fp_minutes": 46,
+          "minute_precision": 0.7245508982035929,
+          "minute_recall": 0.3548387096774194,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 11,
+          "false_alarms_per_hour": 0.06825232678386764,
+          "false_alarms_per_day": 1.6380558428128233,
+          "n_events": 23,
+          "events_detected": 9,
+          "event_recall": 0.391304347826087,
+          "latency_mean_min": 3.546666666666667,
+          "latency_median_min": 3.43,
+          "rca_top1_accuracy_detected": 0.7777777777777778,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "quantile_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3843799043115295,
+          "roc_auc": 0.86638134691142,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 163,
+          "tp_minutes": 105,
+          "fp_minutes": 45,
+          "minute_precision": 0.7,
+          "minute_recall": 0.30791788856304986,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 9,
+          "false_alarms_per_hour": 0.05584281282316443,
+          "false_alarms_per_day": 1.3402275077559462,
+          "n_events": 23,
+          "events_detected": 10,
+          "event_recall": 0.43478260869565216,
+          "latency_mean_min": 4.75,
+          "latency_median_min": 3.0949999999999998,
+          "rca_top1_accuracy_detected": 0.8,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 1,
+              "recall": 0.14285714285714285
+            }
+          }
+        }
+      },
+      "netflow_candidate": {
+        "affine": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.3174121773581337,
+          "roc_auc": 0.790662993143228,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 200,
+          "tp_minutes": 73,
+          "fp_minutes": 118,
+          "minute_precision": 0.38219895287958117,
+          "minute_recall": 0.21407624633431085,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 8,
+          "false_alarms_per_hour": 0.04963805584281283,
+          "false_alarms_per_day": 1.1913133402275078,
+          "n_events": 23,
+          "events_detected": 6,
+          "event_recall": 0.2608695652173913,
+          "latency_mean_min": 3.896666666666667,
+          "latency_median_min": 3.0250000000000004,
+          "rca_top1_accuracy_detected": 0.6666666666666666,
+          "rca_top3_accuracy_detected": 0.6666666666666666,
+          "root_device_alert_rate": 0.17391304347826086,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        },
+        "quantile": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.37914568744900545,
+          "roc_auc": 0.8824711066363,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 298,
+          "tp_minutes": 118,
+          "fp_minutes": 163,
+          "minute_precision": 0.4199288256227758,
+          "minute_recall": 0.3460410557184751,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 28,
+          "false_alarms_per_hour": 0.1737331954498449,
+          "false_alarms_per_day": 4.169596690796277,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 2.9463636363636367,
+          "latency_median_min": 2.62,
+          "rca_top1_accuracy_detected": 0.5454545454545454,
+          "rca_top3_accuracy_detected": 0.6363636363636364,
+          "root_device_alert_rate": 0.2608695652173913,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 7,
+              "detected": 5,
+              "recall": 0.7142857142857143
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 3,
+              "recall": 0.42857142857142855
+            }
+          }
+        },
+        "affine_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.4037511951424488,
+          "roc_auc": 0.7971738939247363,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 242,
+          "tp_minutes": 134,
+          "fp_minutes": 95,
+          "minute_precision": 0.5851528384279476,
+          "minute_recall": 0.39296187683284456,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 14,
+          "false_alarms_per_hour": 0.08686659772492245,
+          "false_alarms_per_day": 2.0847983453981387,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 3.880000000000001,
+          "latency_median_min": 3.43,
+          "rca_top1_accuracy_detected": 0.7272727272727273,
+          "rca_top3_accuracy_detected": 0.7272727272727273,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        },
+        "quantile_localcal": {
+          "n_minutes": 10080,
+          "n_valid_minutes": 10011,
+          "n_positive_minutes": 341,
+          "pr_auc": 0.458546492009461,
+          "roc_auc": 0.9020693137465997,
+          "positive_rate": 0.03406253121566277,
+          "alert_minutes": 177,
+          "tp_minutes": 117,
+          "fp_minutes": 45,
+          "minute_precision": 0.7222222222222222,
+          "minute_recall": 0.34310850439882695,
+          "normal_hours": 161.16666666666666,
+          "fp_episodes": 9,
+          "false_alarms_per_hour": 0.05584281282316443,
+          "false_alarms_per_day": 1.3402275077559462,
+          "n_events": 23,
+          "events_detected": 11,
+          "event_recall": 0.4782608695652174,
+          "latency_mean_min": 3.516363636363637,
+          "latency_median_min": 3.12,
+          "rca_top1_accuracy_detected": 0.7272727272727273,
+          "rca_top3_accuracy_detected": 0.8181818181818182,
+          "root_device_alert_rate": 0.34782608695652173,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "link": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "resource": {
+              "n": 7,
+              "detected": 4,
+              "recall": 0.5714285714285714
+            },
+            "routing": {
+              "n": 1,
+              "detected": 1,
+              "recall": 1.0
+            },
+            "service": {
+              "n": 7,
+              "detected": 2,
+              "recall": 0.2857142857142857
+            }
+          }
+        }
+      }
+    }
+  }
+}

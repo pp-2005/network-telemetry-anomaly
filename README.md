@@ -160,6 +160,19 @@ A pre-registration was committed before downloading Beida Phase 2 ([docs/PREREGI
 
 **Decision rule passed for the candidate:** events 3→7, PR-AUC 0.1708→0.4396, FP/day 2.53→2.38 (not worse). Gain is mostly service 0/7→4/7; link stays 0/4, routing 0/1, firewall 1/2, resource 2/3. Candidate affine-only gives 6/17 at 0 FP/day and quantile+localcal gives 7/17 at 0.89 FP/day (secondary). This is fresh-site directional replication of the exploratory lead, but one site and recall only 41% — **not promoted**; next pre-register the same check on Shanghai. Full report: [docs/BEIDA_VALIDATION.md](docs/BEIDA_VALIDATION.md); reports `reports/beida_*`, `reports/feature_adaptation_beida_validation*`.
 
+### Fresh-site pre-registered check — Shanghai (v0.4 confirmatory outcome)
+
+A second pre-registration was committed before downloading Shanghai data ([docs/PREREGISTRATION_SHANGHAI.md](docs/PREREGISTRATION_SHANGHAI.md), commit `b5f3a90`). Shanghai Phase 2: 90,720 device-minutes, 23 incidents (resource 7, service 7, firewall 4, link 4, routing 1); Phase 1 calibration 181,336 device-minutes, 48 incidents. Zero-shot again collapsed: primary 9,931/10,080 (98.5%) and candidate 9,970/10,080 (98.9%) alert minutes; PR-AUC 0.0346, minute precision 0.0346/0.0344, so 23/23 event recall is meaningless.
+
+| Protocol | Model | Events | PR-AUC | ROC-AUC | FP/day | Min precision |
+|---|---|---:|---:|---:|---:|---:|
+| Baseline: frozen + local normal_only | Primary | 6/23 | 0.2345 | 0.7424 | 0.60 | 0.631 |
+| Baseline: frozen + local normal_only | NetFlow candidate | 6/23 | 0.2740 | 0.8043 | 0.60 | 0.631 |
+| Treatment: affine + localcal | Primary | 9/23 | 0.3932 | 0.7734 | 1.64 | 0.725 |
+| Treatment: affine + localcal | NetFlow candidate | **11/23** | **0.4038** | 0.7972 | **2.08** | 0.585 |
+
+**Pre-registered decision rule NOT satisfied for the candidate on Shanghai:** events 6→11 ✓, PR-AUC 0.2740→0.4038 ✓, but FP/day 0.60→2.08 is **+1.48 > the allowed +1.0** ✗. Do not relax the threshold after seeing the result. Combined fresh-site evidence is **mixed**: Beida passed the rule, Shanghai failed the FP-budget criterion despite improving recall/PR. Secondary `quantile+localcal` candidate reached 11/23, PR 0.4585, FP 1.34/day, but it was not the pre-registered primary treatment and cannot reverse the outcome. Treatment families (candidate): firewall 2/4, link 2/4, resource 4/7, routing 1/1, service 2/7. **No untouched benchmark site remains; no promotion** — frozen 54-feature primary default, NetFlow candidate preferred, affine+localcal remains an unconfirmed lead. Full report: [docs/SHANGHAI_VALIDATION.md](docs/SHANGHAI_VALIDATION.md); reports `reports/shanghai_*`, `reports/feature_adaptation_shanghai_validation*`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -261,7 +274,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -285,6 +298,8 @@ network-telemetry-anomaly/
 - **Per-site normal retraining does not fix Wuhan:** fresh forests on Wuhan Phase 1 normal give primary 3/20 (PR 0.1034, FP 4.61/day) and candidate 4/20 (PR 0.1486, FP 5.50/day); on four sites retraining is not better than frozen+local calibration (FP 4.30/3.12 vs 2.65/2.53 at 22/25 vs 22/24 events). Candidate keeps a small edge but link/service remain weak.
 - **Wuhan domain shift is feature-level:** traffic-rate and packet-rate features shift broadly (2.1/1.8 MAD median, KS ~0.64/0.52), service-vm-1 is an extreme 202× scale outlier, and border-router NetFlow shares shift 39-61 MAD. Frozen forests + target-site affine alignment + local percentile recalibration is exploratory-positive for candidate on four sites (29/60, PR 0.4587, FP 2.65/day vs baseline 24/60, 0.4165, 2.53) but Wuhan remains only 5/20 with 1.49 FP/day; not promoted. Pure quantile alignment helps Wuhan (7/20 candidate) but causes 21/day primary FP at other sites.
 - **Beida fresh-site check passed the pre-registered rule for adaptation:** affine+localcal candidate 7/17 events, PR-AUC 0.4396, FP 2.38/day vs local-normal_only baseline 3/17, 0.1708, 2.53 (primary 4/17, 0.1639, 5.35); zero-shot again alerts 99.6% minutes. Link 0/4 and routing 0/1 remain; one fresh site only — no promotion, Shanghai next.
+
+- **Shanghai confirmatory check did NOT pass the pre-registered rule:** affine+localcal candidate 11/23 events (vs 6/23 baseline), PR 0.4038 (vs 0.2740) but FP 2.08 vs 0.60/day (+1.48 > allowed +1.0); primary 9/23, 0.3932, 1.64. Zero-shot again alerts 98.5-98.9% of minutes. Secondary quantile+localcal candidate 11/23, PR 0.4585, FP 1.34/day is exploratory only. Fresh-site evidence mixed; no untouched site left; no promotion.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
