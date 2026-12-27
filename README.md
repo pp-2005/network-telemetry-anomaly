@@ -137,6 +137,10 @@ Wuhan Phase 2 (90,651 device-minutes, 20 incidents: firewall 7, link 4, resource
 
 \*Both frozen models collapse to **near-always-alert** zero-shot (98.8-99.0% of minutes; PR-AUC equals the 3.3% positive rate, ROC 0.453). The 20/20 event recall and low FP-episodes are artifacts of continuous alerts; minute precision 0.034 exposes the failure. Local normal_only calibration repairs alert volume but recall is only 2/20 (resource 2/3; firewall 0/7, link 0/4, routing 0/2, service 0/4). Candidate is less bad than primary after calibration but **both fail on Wuhan**. Cross-site generalization is not established; report Wuhan alongside the four-site results.
 
+### Per-site normal training check
+
+Does retraining the same forests from scratch on each site's own Phase 1 normal minutes fix Wuhan? **No.** Fresh site-local forests (54 primary / 86 candidate features, 21-24 s fit each) give on Wuhan: primary 3/20, PR-AUC 0.1034, FP 4.61/day; candidate 4/20, PR-AUC 0.1486, FP 5.50/day. On the four original sites, site-local training is not better than frozen+local percentile calibration (primary 22/60, FP 4.30 vs 2.65/day; candidate 25/60, FP 3.12 vs 2.53/day). All 5 sites pooled: primary 25/80, PR 0.3186, FP 4.36/day; candidate 29/80, PR 0.3570, FP 3.59/day (candidate firewall 7/22 vs 5/22, routing 3/15 vs 1/15; link 1/17 both, service 0/4 both). The remaining Wuhan gap is feature/task difficulty, not only frozen-forest transfer. Full tables: [docs/SITE_LOCAL_TRAINING.md](docs/SITE_LOCAL_TRAINING.md); reports `reports/site_local_training_validation*`; script `scripts/train_site_local.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -186,6 +190,7 @@ python scripts/fit_netflow_candidate.py  # fit 86-feature candidate on Chengdu P
 python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix multisite
 python scripts/calibrate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix calibrated_multisite
 python scripts/operating_curve.py  # alpha sweep + paired bootstrap at local calibration
+python scripts/train_site_local.py --sites guangzhou,nanjing,shenyang,xian,wuhan --prefix site_local_training
 python -m unittest discover -s tests -v
 ```
 
@@ -234,7 +239,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 18 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -255,6 +260,7 @@ network-telemetry-anomaly/
 - Local normal-only percentile calibration (Phase 1 reference, forests frozen) improves both models: candidate 20 -> 24/60 events, firewall 2 -> 6/15, FP/day 4.11 -> 2.53, PR-AUC 0.359 -> 0.417; primary 19 -> 22/60, firewall 2 -> 5/15, FP/day 11.54 -> 2.65. Candidate edges primary under the same calibration but link stays 0/13 for both, Nanjing regresses to 2/11, and normal_only uses calibration-period incident labels for exclusion; label-free calibration over-corrects (11-13/60 recall). Per-site calibration without calibration labels (clean baseline or contamination-robust tail fit) and link-specific features are the next blockers.
 - Bootstrap over 60 incidents shows the candidate's local-calibration recall edge is not statistically significant (+3.3 pp overall, 95% CI [0, +8.3] pp; firewall +6.7 pp CI [0, +20] pp). Raising alpha to 0.002 recovers only 1/13 link events at 8-10 FP/day; useful link recall needs alpha 0.01-0.02 (30-50 FP/day).
 - **Fifth-site stress test (Wuhan, 20 incidents): both frozen models fail.** Zero-shot they alert on 98.8-99.0% of minutes (PR-AUC 0.0304 equals the 3.3% base rate; minute precision 0.034), so 20/20 event recall is meaningless. Local normal_only calibration cuts alerts to 42/29 minutes but recall is only 2/20 for both (resource only; firewall 0/7, link 0/4, routing 0/2, service 0/4). Cross-site generalization is not established; report this failure with the four-site results.
+- **Per-site normal retraining does not fix Wuhan:** fresh forests on Wuhan Phase 1 normal give primary 3/20 (PR 0.1034, FP 4.61/day) and candidate 4/20 (PR 0.1486, FP 5.50/day); on four sites retraining is not better than frozen+local calibration (FP 4.30/3.12 vs 2.65/2.53 at 22/25 vs 22/24 events). Candidate keeps a small edge but link/service remain weak.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 

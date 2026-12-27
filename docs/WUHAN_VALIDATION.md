@@ -72,3 +72,13 @@ calibration fixes the alert volume, not the discriminative power.
   not claim cross-site generalization until a genuinely site-adaptive method or
   per-site normal training is validated. Report Wuhan alongside the four-site
   tables rather than omitting failed sites.
+
+## Follow-up: per-site normal training does not fix Wuhan
+
+Retraining fresh 54-feature and 86-feature Isolation Forests on Wuhan's own
+Phase 1 normal minutes (same settings and alpha; Phase 2 untouched) gives
+primary 3/20 events, PR-AUC 0.1034, FP 4.61/day and candidate 4/20 events,
+PR-AUC 0.1486, FP 5.50/day (link 1/4, firewall 1/7, resource 1/3, routing 1/2,
+service 0/4 for candidate). It slightly raises recall from 2/20 but ranks badly
+and fires too often; a site-local forest is **not** a fix. Details and the
+four-site comparison are in [SITE_LOCAL_TRAINING.md](SITE_LOCAL_TRAINING.md).

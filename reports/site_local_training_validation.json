@@ -1,0 +1,3289 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-27T14:18:57.664831+00:00",
+  "protocol": "Per-site normal training: same per-device Isolation Forest settings (200 trees, max_samples=4096, random_state=42, EMA span 5, alpha 5e-4), fitted from scratch on each site's own Phase 1 normal minutes (incident windows + 3-min cooldown excluded); evaluated on the same site's untouched Phase 2 holdout. Device IDs mapped by role to Chengdu names for common code only.",
+  "sites": [
+    "guangzhou",
+    "nanjing",
+    "shenyang",
+    "xian",
+    "wuhan"
+  ],
+  "alpha": 0.0005,
+  "threshold": 0.9995,
+  "models": {
+    "primary": {
+      "name": "isolation_forest_ema5",
+      "features": 54
+    },
+    "netflow_candidate": {
+      "name": "isolation_forest_ema5_netflow32",
+      "features": 86
+    }
+  },
+  "by_site": {
+    "primary": {
+      "guangzhou": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 317,
+          "pr_auc": 0.3703364225494097,
+          "roc_auc": 0.7376142501207423,
+          "positive_rate": 0.03162725730819116,
+          "alert_minutes": 169,
+          "tp_minutes": 114,
+          "fp_minutes": 39,
+          "minute_precision": 0.7450980392156863,
+          "minute_recall": 0.35962145110410093,
+          "normal_hours": 161.76666666666668,
+          "fp_episodes": 23,
+          "false_alarms_per_hour": 0.14218009478672985,
+          "false_alarms_per_day": 3.4123222748815163,
+          "threshold": 0.9995,
+          "n_events": 19,
+          "events_detected": 7,
+          "event_recall": 0.3684210526315789,
+          "latency_mean_min": 3.782857142857143,
+          "latency_median_min": 4.43,
+          "rca_top1_accuracy_detected": 0.8571428571428571,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.3157894736842105,
+          "per_major": {
+            "firewall": {
+              "n": 3,
+              "detected": 1,
+              "recall": 0.3333333333333333
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 6,
+              "detected": 6,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_2",
+            "start": "2026-09-17T05:10:34",
+            "end": "2026-09-17T05:23:31",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 4.43,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_5",
+            "start": "2026-09-17T08:28:03",
+            "end": "2026-09-17T08:57:06",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_12",
+            "start": "2026-09-17T16:11:13",
+            "end": "2026-09-17T16:31:26",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_19",
+            "start": "2026-09-17T23:44:08",
+            "end": "2026-09-17T23:53:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 4.87,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_23",
+            "start": "2026-09-18T03:56:50",
+            "end": "2026-09-18T03:58:17",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_29",
+            "start": "2026-09-18T13:24:01",
+            "end": "2026-09-18T13:40:31",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_40",
+            "start": "2026-09-18T23:29:34",
+            "end": "2026-09-18T23:58:34",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 2.43,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_52",
+            "start": "2026-09-19T13:52:35",
+            "end": "2026-09-19T14:08:38",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_60",
+            "start": "2026-09-20T10:24:15",
+            "end": "2026-09-20T10:40:58",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 4.75,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_67",
+            "start": "2026-09-20T16:42:26",
+            "end": "2026-09-20T16:47:49",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_75",
+            "start": "2026-09-21T00:39:39",
+            "end": "2026-09-21T00:48:29",
+            "root_cause": "chengdu-fw",
+            "major": "routing",
+            "subcategory": "wrong_default_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_86",
+            "start": "2026-09-21T16:42:15",
+            "end": "2026-09-21T16:49:48",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_89",
+            "start": "2026-09-21T18:16:26",
+            "end": "2026-09-21T18:41:14",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "resource",
+            "subcategory": "softirq_pressure",
+            "detected": true,
+            "latency_min": 1.57,
+            "alert_devices": [
+              "chengdu-br-1",
+              "chengdu-cr-2",
+              "chengdu-fw",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": true,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_107",
+            "start": "2026-09-22T15:34:51",
+            "end": "2026-09-22T16:00:06",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_115",
+            "start": "2026-09-23T05:53:21",
+            "end": "2026-09-23T06:16:20",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_117",
+            "start": "2026-09-23T08:02:47",
+            "end": "2026-09-23T08:11:21",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_121",
+            "start": "2026-09-23T11:17:17",
+            "end": "2026-09-23T11:35:44",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_neighbor_down",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_124",
+            "start": "2026-09-23T13:48:00",
+            "end": "2026-09-23T14:11:10",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 3.0,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_127",
+            "start": "2026-09-23T17:21:34",
+            "end": "2026-09-23T17:42:55",
+            "root_cause": "chengdu-service-vm-2",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 5.43,
+            "alert_devices": [
+              "chengdu-cr-2",
+              "chengdu-service-vm-2"
+            ],
+            "top_device": "chengdu-service-vm-2",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          }
+        ],
+        "fit_seconds": 22.3
+      },
+      "nanjing": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 175,
+          "pr_auc": 0.2442223286261767,
+          "roc_auc": 0.6599042023616577,
+          "positive_rate": 0.017418134766596993,
+          "alert_minutes": 84,
+          "tp_minutes": 33,
+          "fp_minutes": 45,
+          "minute_precision": 0.4230769230769231,
+          "minute_recall": 0.18857142857142858,
+          "normal_hours": 164.53333333333333,
+          "fp_episodes": 27,
+          "false_alarms_per_hour": 0.16410048622366288,
+          "false_alarms_per_day": 3.938411669367909,
+          "threshold": 0.9995,
+          "n_events": 11,
+          "events_detected": 2,
+          "event_recall": 0.18181818181818182,
+          "latency_mean_min": 1.15,
+          "latency_median_min": 1.15,
+          "rca_top1_accuracy_detected": 1.0,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.18181818181818182,
+          "per_major": {
+            "firewall": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_8",
+            "start": "2026-09-17T12:03:21",
+            "end": "2026-09-17T12:28:15",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_10",
+            "start": "2026-09-17T13:53:07",
+            "end": "2026-09-17T14:04:17",
+            "root_cause": "chengdu-br-2",
+            "major": "routing",
+            "subcategory": "bgp_route_flap",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_28",
+            "start": "2026-09-18T12:46:32",
+            "end": "2026-09-18T13:03:27",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_37",
+            "start": "2026-09-18T21:30:12",
+            "end": "2026-09-18T21:50:04",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_50",
+            "start": "2026-09-19T07:34:25",
+            "end": "2026-09-19T07:41:58",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_51",
+            "start": "2026-09-19T12:27:55",
+            "end": "2026-09-19T12:45:24",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_71",
+            "start": "2026-09-20T20:20:57",
+            "end": "2026-09-20T20:37:35",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_82",
+            "start": "2026-09-21T12:04:47",
+            "end": "2026-09-21T12:33:55",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "disk_io_pressure",
+            "detected": true,
+            "latency_min": 1.22,
+            "alert_devices": [
+              "chengdu-service-vm-3",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_109",
+            "start": "2026-09-22T16:53:25",
+            "end": "2026-09-22T17:02:54",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_119",
+            "start": "2026-09-23T09:34:55",
+            "end": "2026-09-23T09:40:08",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 1.08,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_122",
+            "start": "2026-09-23T12:26:11",
+            "end": "2026-09-23T12:42:52",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 20.7
+      },
+      "shenyang": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 212,
+          "pr_auc": 0.34749912821229534,
+          "roc_auc": 0.7623494120585637,
+          "positive_rate": 0.02113237639553429,
+          "alert_minutes": 166,
+          "tp_minutes": 76,
+          "fp_minutes": 72,
+          "minute_precision": 0.5135135135135135,
+          "minute_recall": 0.3584905660377358,
+          "normal_hours": 163.66666666666666,
+          "fp_episodes": 49,
+          "false_alarms_per_hour": 0.2993890020366599,
+          "false_alarms_per_day": 7.185336048879838,
+          "threshold": 0.9995,
+          "n_events": 16,
+          "events_detected": 8,
+          "event_recall": 0.5,
+          "latency_mean_min": 3.3375,
+          "latency_median_min": 2.46,
+          "rca_top1_accuracy_detected": 0.875,
+          "rca_top3_accuracy_detected": 0.875,
+          "root_device_alert_rate": 0.4375,
+          "per_major": {
+            "firewall": {
+              "n": 5,
+              "detected": 4,
+              "recall": 0.8
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 4,
+              "detected": 4,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_3",
+            "start": "2026-09-17T06:11:08",
+            "end": "2026-09-17T06:21:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 0.87,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_17",
+            "start": "2026-09-17T22:26:02",
+            "end": "2026-09-17T22:29:03",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "wrong_static_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_34",
+            "start": "2026-09-18T17:29:43",
+            "end": "2026-09-18T17:41:08",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_44",
+            "start": "2026-09-19T01:38:23",
+            "end": "2026-09-19T01:55:27",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 1.62,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_47",
+            "start": "2026-09-19T04:28:02",
+            "end": "2026-09-19T04:36:30",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_62",
+            "start": "2026-09-20T12:07:24",
+            "end": "2026-09-20T12:22:45",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 2.6,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_63",
+            "start": "2026-09-20T12:26:49",
+            "end": "2026-09-20T12:38:05",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_65",
+            "start": "2026-09-20T14:54:11",
+            "end": "2026-09-20T14:59:42",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.82,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_73",
+            "start": "2026-09-20T21:57:59",
+            "end": "2026-09-20T22:20:25",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": true,
+            "latency_min": 11.02,
+            "alert_devices": [
+              "chengdu-br-2",
+              "chengdu-cr-1",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-br-2",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_77",
+            "start": "2026-09-21T06:33:57",
+            "end": "2026-09-21T07:01:38",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_neighbor_down",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_78",
+            "start": "2026-09-21T08:04:06",
+            "end": "2026-09-21T08:16:09",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_85",
+            "start": "2026-09-21T15:13:09",
+            "end": "2026-09-21T15:29:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 1.85,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_104",
+            "start": "2026-09-22T13:20:08",
+            "end": "2026-09-22T13:36:03",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_116",
+            "start": "2026-09-23T06:44:30",
+            "end": "2026-09-23T06:56:33",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 2.5,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_118",
+            "start": "2026-09-23T09:03:16",
+            "end": "2026-09-23T09:15:59",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_132",
+            "start": "2026-09-24T02:22:35",
+            "end": "2026-09-24T02:33:08",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 2.42,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          }
+        ],
+        "fit_seconds": 22.5
+      },
+      "xian": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 242,
+          "pr_auc": 0.5249221163217017,
+          "roc_auc": 0.7796865762149789,
+          "positive_rate": 0.02410118514092222,
+          "alert_minutes": 145,
+          "tp_minutes": 103,
+          "fp_minutes": 30,
+          "minute_precision": 0.7744360902255639,
+          "minute_recall": 0.4256198347107438,
+          "normal_hours": 163.31666666666666,
+          "fp_episodes": 18,
+          "false_alarms_per_hour": 0.11021532809470354,
+          "false_alarms_per_day": 2.645167874272885,
+          "threshold": 0.9995,
+          "n_events": 14,
+          "events_detected": 5,
+          "event_recall": 0.35714285714285715,
+          "latency_mean_min": 2.814,
+          "latency_median_min": 3.12,
+          "rca_top1_accuracy_detected": 1.0,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.35714285714285715,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 5,
+              "detected": 5,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 2,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_16",
+            "start": "2026-09-17T20:31:16",
+            "end": "2026-09-17T20:59:22",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_20",
+            "start": "2026-09-18T00:59:20",
+            "end": "2026-09-18T01:13:40",
+            "root_cause": "chengdu-service-vm-2",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 1.67,
+            "alert_devices": [
+              "chengdu-service-vm-2"
+            ],
+            "top_device": "chengdu-service-vm-2",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_21",
+            "start": "2026-09-18T01:34:03",
+            "end": "2026-09-18T01:54:38",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_27",
+            "start": "2026-09-18T12:08:43",
+            "end": "2026-09-18T12:25:15",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 3.28,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_30",
+            "start": "2026-09-18T14:02:33",
+            "end": "2026-09-18T14:04:14",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_70",
+            "start": "2026-09-20T19:10:23",
+            "end": "2026-09-20T19:27:05",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_83",
+            "start": "2026-09-21T13:56:31",
+            "end": "2026-09-21T14:04:43",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_101",
+            "start": "2026-09-22T10:05:32",
+            "end": "2026-09-22T10:30:28",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 2.47,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_105",
+            "start": "2026-09-22T13:56:09",
+            "end": "2026-09-22T14:06:16",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_112",
+            "start": "2026-09-22T19:12:28",
+            "end": "2026-09-22T19:42:13",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.53,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_113",
+            "start": "2026-09-22T20:51:21",
+            "end": "2026-09-22T21:14:38",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_120",
+            "start": "2026-09-23T09:48:53",
+            "end": "2026-09-23T10:17:07",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.12,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_125",
+            "start": "2026-09-23T15:18:50",
+            "end": "2026-09-23T15:35:24",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_134",
+            "start": "2026-09-24T03:57:32",
+            "end": "2026-09-24T04:00:00",
+            "root_cause": "chengdu-fw",
+            "major": "routing",
+            "subcategory": "wrong_default_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 21.6
+      },
+      "wuhan": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 333,
+          "pr_auc": 0.10341606070008846,
+          "roc_auc": 0.6149691035104476,
+          "positive_rate": 0.03323353293413173,
+          "alert_minutes": 56,
+          "tp_minutes": 16,
+          "fp_minutes": 36,
+          "minute_precision": 0.3076923076923077,
+          "minute_recall": 0.04804804804804805,
+          "normal_hours": 161.45,
+          "fp_episodes": 31,
+          "false_alarms_per_hour": 0.192009910188913,
+          "false_alarms_per_day": 4.608237844533912,
+          "threshold": 0.9995,
+          "n_events": 20,
+          "events_detected": 3,
+          "event_recall": 0.15,
+          "latency_mean_min": 1.9033333333333333,
+          "latency_median_min": 1.28,
+          "rca_top1_accuracy_detected": 0.3333333333333333,
+          "rca_top3_accuracy_detected": 0.6666666666666666,
+          "root_device_alert_rate": 0.05,
+          "per_major": {
+            "firewall": {
+              "n": 7,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 3,
+              "detected": 1,
+              "recall": 0.3333333333333333
+            },
+            "routing": {
+              "n": 2,
+              "detected": 1,
+              "recall": 0.5
+            },
+            "service": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_6",
+            "start": "2026-09-17T09:29:47",
+            "end": "2026-09-17T09:53:21",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_7",
+            "start": "2026-09-17T11:12:49",
+            "end": "2026-09-17T11:36:38",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_22",
+            "start": "2026-09-18T02:49:43",
+            "end": "2026-09-18T02:55:18",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": true,
+            "latency_min": 1.28,
+            "alert_devices": [
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-traffic-vm",
+            "rca_top1": false,
+            "rca_top3": true,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_31",
+            "start": "2026-09-18T14:08:11",
+            "end": "2026-09-18T14:32:32",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_32",
+            "start": "2026-09-18T15:51:07",
+            "end": "2026-09-18T16:13:16",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_33",
+            "start": "2026-09-18T17:14:06",
+            "end": "2026-09-18T17:24:19",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_timeout",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_36",
+            "start": "2026-09-18T19:32:51",
+            "end": "2026-09-18T20:02:07",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_41",
+            "start": "2026-09-19T00:32:21",
+            "end": "2026-09-19T01:01:27",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_58",
+            "start": "2026-09-20T08:38:41",
+            "end": "2026-09-20T09:06:44",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_59",
+            "start": "2026-09-20T09:41:16",
+            "end": "2026-09-20T10:01:19",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_64",
+            "start": "2026-09-20T13:49:27",
+            "end": "2026-09-20T13:56:47",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_76",
+            "start": "2026-09-21T06:04:02",
+            "end": "2026-09-21T06:28:30",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_79",
+            "start": "2026-09-21T08:31:56",
+            "end": "2026-09-21T08:41:35",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "acl_drop",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_90",
+            "start": "2026-09-21T19:11:50",
+            "end": "2026-09-21T19:18:53",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "wrong_static_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_91",
+            "start": "2026-09-22T00:49:30",
+            "end": "2026-09-22T00:51:43",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_93",
+            "start": "2026-09-22T01:14:33",
+            "end": "2026-09-22T01:24:42",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 0.45,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_98",
+            "start": "2026-09-22T08:48:01",
+            "end": "2026-09-22T08:56:42",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": true,
+            "latency_min": 3.98,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_110",
+            "start": "2026-09-22T18:03:59",
+            "end": "2026-09-22T18:15:45",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_114",
+            "start": "2026-09-23T04:53:33",
+            "end": "2026-09-23T05:18:50",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "default_route_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_130",
+            "start": "2026-09-24T01:22:26",
+            "end": "2026-09-24T01:33:44",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_timeout",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 22.8
+      }
+    },
+    "netflow_candidate": {
+      "guangzhou": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 317,
+          "pr_auc": 0.40776338551684393,
+          "roc_auc": 0.7355686196251823,
+          "positive_rate": 0.03162725730819116,
+          "alert_minutes": 168,
+          "tp_minutes": 121,
+          "fp_minutes": 31,
+          "minute_precision": 0.7960526315789473,
+          "minute_recall": 0.38170347003154576,
+          "normal_hours": 161.76666666666668,
+          "fp_episodes": 16,
+          "false_alarms_per_hour": 0.0989078920255512,
+          "false_alarms_per_day": 2.373789408613229,
+          "threshold": 0.9995,
+          "n_events": 19,
+          "events_detected": 8,
+          "event_recall": 0.42105263157894735,
+          "latency_mean_min": 3.60375,
+          "latency_median_min": 3.715,
+          "rca_top1_accuracy_detected": 0.75,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.3684210526315789,
+          "per_major": {
+            "firewall": {
+              "n": 3,
+              "detected": 1,
+              "recall": 0.3333333333333333
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 6,
+              "detected": 6,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 7,
+              "detected": 1,
+              "recall": 0.14285714285714285
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_2",
+            "start": "2026-09-17T05:10:34",
+            "end": "2026-09-17T05:23:31",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 4.43,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_5",
+            "start": "2026-09-17T08:28:03",
+            "end": "2026-09-17T08:57:06",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_12",
+            "start": "2026-09-17T16:11:13",
+            "end": "2026-09-17T16:31:26",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_19",
+            "start": "2026-09-17T23:44:08",
+            "end": "2026-09-17T23:53:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 4.87,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_23",
+            "start": "2026-09-18T03:56:50",
+            "end": "2026-09-18T03:58:17",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_29",
+            "start": "2026-09-18T13:24:01",
+            "end": "2026-09-18T13:40:31",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_40",
+            "start": "2026-09-18T23:29:34",
+            "end": "2026-09-18T23:58:34",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 2.43,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_52",
+            "start": "2026-09-19T13:52:35",
+            "end": "2026-09-19T14:08:38",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_60",
+            "start": "2026-09-20T10:24:15",
+            "end": "2026-09-20T10:40:58",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 4.75,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_67",
+            "start": "2026-09-20T16:42:26",
+            "end": "2026-09-20T16:47:49",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_75",
+            "start": "2026-09-21T00:39:39",
+            "end": "2026-09-21T00:48:29",
+            "root_cause": "chengdu-fw",
+            "major": "routing",
+            "subcategory": "wrong_default_route",
+            "detected": true,
+            "latency_min": 1.35,
+            "alert_devices": [
+              "chengdu-cr-1",
+              "chengdu-cr-2"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": true,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_86",
+            "start": "2026-09-21T16:42:15",
+            "end": "2026-09-21T16:49:48",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_89",
+            "start": "2026-09-21T18:16:26",
+            "end": "2026-09-21T18:41:14",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "resource",
+            "subcategory": "softirq_pressure",
+            "detected": true,
+            "latency_min": 2.57,
+            "alert_devices": [
+              "chengdu-br-1",
+              "chengdu-cr-2",
+              "chengdu-fw",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_107",
+            "start": "2026-09-22T15:34:51",
+            "end": "2026-09-22T16:00:06",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_115",
+            "start": "2026-09-23T05:53:21",
+            "end": "2026-09-23T06:16:20",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_117",
+            "start": "2026-09-23T08:02:47",
+            "end": "2026-09-23T08:11:21",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_121",
+            "start": "2026-09-23T11:17:17",
+            "end": "2026-09-23T11:35:44",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_neighbor_down",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_124",
+            "start": "2026-09-23T13:48:00",
+            "end": "2026-09-23T14:11:10",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 3.0,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_127",
+            "start": "2026-09-23T17:21:34",
+            "end": "2026-09-23T17:42:55",
+            "root_cause": "chengdu-service-vm-2",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 5.43,
+            "alert_devices": [
+              "chengdu-service-vm-2"
+            ],
+            "top_device": "chengdu-service-vm-2",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          }
+        ],
+        "fit_seconds": 23.0
+      },
+      "nanjing": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 175,
+          "pr_auc": 0.23131605789143556,
+          "roc_auc": 0.6906572702014355,
+          "positive_rate": 0.017418134766596993,
+          "alert_minutes": 80,
+          "tp_minutes": 33,
+          "fp_minutes": 41,
+          "minute_precision": 0.44594594594594594,
+          "minute_recall": 0.18857142857142858,
+          "normal_hours": 164.53333333333333,
+          "fp_episodes": 19,
+          "false_alarms_per_hour": 0.11547811993517018,
+          "false_alarms_per_day": 2.771474878444084,
+          "threshold": 0.9995,
+          "n_events": 11,
+          "events_detected": 2,
+          "event_recall": 0.18181818181818182,
+          "latency_mean_min": 1.15,
+          "latency_median_min": 1.15,
+          "rca_top1_accuracy_detected": 1.0,
+          "rca_top3_accuracy_detected": 1.0,
+          "root_device_alert_rate": 0.18181818181818182,
+          "per_major": {
+            "firewall": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 4,
+              "detected": 2,
+              "recall": 0.5
+            },
+            "routing": {
+              "n": 1,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_8",
+            "start": "2026-09-17T12:03:21",
+            "end": "2026-09-17T12:28:15",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_10",
+            "start": "2026-09-17T13:53:07",
+            "end": "2026-09-17T14:04:17",
+            "root_cause": "chengdu-br-2",
+            "major": "routing",
+            "subcategory": "bgp_route_flap",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_28",
+            "start": "2026-09-18T12:46:32",
+            "end": "2026-09-18T13:03:27",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_37",
+            "start": "2026-09-18T21:30:12",
+            "end": "2026-09-18T21:50:04",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_50",
+            "start": "2026-09-19T07:34:25",
+            "end": "2026-09-19T07:41:58",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_51",
+            "start": "2026-09-19T12:27:55",
+            "end": "2026-09-19T12:45:24",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_71",
+            "start": "2026-09-20T20:20:57",
+            "end": "2026-09-20T20:37:35",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_82",
+            "start": "2026-09-21T12:04:47",
+            "end": "2026-09-21T12:33:55",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "disk_io_pressure",
+            "detected": true,
+            "latency_min": 1.22,
+            "alert_devices": [
+              "chengdu-service-vm-3",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_109",
+            "start": "2026-09-22T16:53:25",
+            "end": "2026-09-22T17:02:54",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_119",
+            "start": "2026-09-23T09:34:55",
+            "end": "2026-09-23T09:40:08",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 1.08,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_122",
+            "start": "2026-09-23T12:26:11",
+            "end": "2026-09-23T12:42:52",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 23.4
+      },
+      "shenyang": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 212,
+          "pr_auc": 0.407941743263917,
+          "roc_auc": 0.7952736521538638,
+          "positive_rate": 0.02113237639553429,
+          "alert_minutes": 139,
+          "tp_minutes": 76,
+          "fp_minutes": 45,
+          "minute_precision": 0.628099173553719,
+          "minute_recall": 0.3584905660377358,
+          "normal_hours": 163.66666666666666,
+          "fp_episodes": 26,
+          "false_alarms_per_hour": 0.15885947046843177,
+          "false_alarms_per_day": 3.8126272912423627,
+          "threshold": 0.9995,
+          "n_events": 16,
+          "events_detected": 8,
+          "event_recall": 0.5,
+          "latency_mean_min": 3.3375,
+          "latency_median_min": 2.46,
+          "rca_top1_accuracy_detected": 0.875,
+          "rca_top3_accuracy_detected": 0.875,
+          "root_device_alert_rate": 0.4375,
+          "per_major": {
+            "firewall": {
+              "n": 5,
+              "detected": 4,
+              "recall": 0.8
+            },
+            "link": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 4,
+              "detected": 4,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_3",
+            "start": "2026-09-17T06:11:08",
+            "end": "2026-09-17T06:21:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 0.87,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_17",
+            "start": "2026-09-17T22:26:02",
+            "end": "2026-09-17T22:29:03",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "wrong_static_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_34",
+            "start": "2026-09-18T17:29:43",
+            "end": "2026-09-18T17:41:08",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_44",
+            "start": "2026-09-19T01:38:23",
+            "end": "2026-09-19T01:55:27",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 1.62,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_47",
+            "start": "2026-09-19T04:28:02",
+            "end": "2026-09-19T04:36:30",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_62",
+            "start": "2026-09-20T12:07:24",
+            "end": "2026-09-20T12:22:45",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 2.6,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_63",
+            "start": "2026-09-20T12:26:49",
+            "end": "2026-09-20T12:38:05",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_65",
+            "start": "2026-09-20T14:54:11",
+            "end": "2026-09-20T14:59:42",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.82,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_73",
+            "start": "2026-09-20T21:57:59",
+            "end": "2026-09-20T22:20:25",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rule_order_error",
+            "detected": true,
+            "latency_min": 11.02,
+            "alert_devices": [
+              "chengdu-br-2",
+              "chengdu-cr-1",
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-br-2",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_77",
+            "start": "2026-09-21T06:33:57",
+            "end": "2026-09-21T07:01:38",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_neighbor_down",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_78",
+            "start": "2026-09-21T08:04:06",
+            "end": "2026-09-21T08:16:09",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "delay",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_85",
+            "start": "2026-09-21T15:13:09",
+            "end": "2026-09-21T15:29:49",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 1.85,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_104",
+            "start": "2026-09-22T13:20:08",
+            "end": "2026-09-22T13:36:03",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_116",
+            "start": "2026-09-23T06:44:30",
+            "end": "2026-09-23T06:56:33",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 2.5,
+            "alert_devices": [
+              "chengdu-service-vm-1"
+            ],
+            "top_device": "chengdu-service-vm-1",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_118",
+            "start": "2026-09-23T09:03:16",
+            "end": "2026-09-23T09:15:59",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_132",
+            "start": "2026-09-24T02:22:35",
+            "end": "2026-09-24T02:33:08",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 2.42,
+            "alert_devices": [
+              "chengdu-fw"
+            ],
+            "top_device": "chengdu-fw",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          }
+        ],
+        "fit_seconds": 23.9
+      },
+      "xian": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 242,
+          "pr_auc": 0.5855994988216556,
+          "roc_auc": 0.7565502551702442,
+          "positive_rate": 0.02410118514092222,
+          "alert_minutes": 171,
+          "tp_minutes": 120,
+          "fp_minutes": 39,
+          "minute_precision": 0.7547169811320755,
+          "minute_recall": 0.49586776859504134,
+          "normal_hours": 163.31666666666666,
+          "fp_episodes": 24,
+          "false_alarms_per_hour": 0.14695377079293806,
+          "false_alarms_per_day": 3.5268904990305137,
+          "threshold": 0.9995,
+          "n_events": 14,
+          "events_detected": 7,
+          "event_recall": 0.5,
+          "latency_mean_min": 2.451428571428571,
+          "latency_median_min": 2.47,
+          "rca_top1_accuracy_detected": 0.7142857142857143,
+          "rca_top3_accuracy_detected": 0.7142857142857143,
+          "root_device_alert_rate": 0.35714285714285715,
+          "per_major": {
+            "firewall": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "link": {
+              "n": 3,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "resource": {
+              "n": 5,
+              "detected": 5,
+              "recall": 1.0
+            },
+            "routing": {
+              "n": 2,
+              "detected": 1,
+              "recall": 0.5
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_16",
+            "start": "2026-09-17T20:31:16",
+            "end": "2026-09-17T20:59:22",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_20",
+            "start": "2026-09-18T00:59:20",
+            "end": "2026-09-18T01:13:40",
+            "root_cause": "chengdu-service-vm-2",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 1.67,
+            "alert_devices": [
+              "chengdu-service-vm-2"
+            ],
+            "top_device": "chengdu-service-vm-2",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_21",
+            "start": "2026-09-18T01:34:03",
+            "end": "2026-09-18T01:54:38",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_27",
+            "start": "2026-09-18T12:08:43",
+            "end": "2026-09-18T12:25:15",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "process_pressure",
+            "detected": true,
+            "latency_min": 3.28,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_30",
+            "start": "2026-09-18T14:02:33",
+            "end": "2026-09-18T14:04:14",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_70",
+            "start": "2026-09-20T19:10:23",
+            "end": "2026-09-20T19:27:05",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": true,
+            "latency_min": 1.62,
+            "alert_devices": [
+              "chengdu-br-2",
+              "chengdu-cr-1",
+              "chengdu-cr-2"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_83",
+            "start": "2026-09-21T13:56:31",
+            "end": "2026-09-21T14:04:43",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_101",
+            "start": "2026-09-22T10:05:32",
+            "end": "2026-09-22T10:30:28",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": true,
+            "latency_min": 2.47,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_105",
+            "start": "2026-09-22T13:56:09",
+            "end": "2026-09-22T14:06:16",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_112",
+            "start": "2026-09-22T19:12:28",
+            "end": "2026-09-22T19:42:13",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.53,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_113",
+            "start": "2026-09-22T20:51:21",
+            "end": "2026-09-22T21:14:38",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_120",
+            "start": "2026-09-23T09:48:53",
+            "end": "2026-09-23T10:17:07",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 3.12,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_125",
+            "start": "2026-09-23T15:18:50",
+            "end": "2026-09-23T15:35:24",
+            "root_cause": "chengdu-br-1",
+            "major": "routing",
+            "subcategory": "blackhole",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_134",
+            "start": "2026-09-24T03:57:32",
+            "end": "2026-09-24T04:00:00",
+            "root_cause": "chengdu-fw",
+            "major": "routing",
+            "subcategory": "wrong_default_route",
+            "detected": true,
+            "latency_min": 1.47,
+            "alert_devices": [
+              "chengdu-cr-2"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 24.4
+      },
+      "wuhan": {
+        "metrics": {
+          "n_minutes": 10080,
+          "n_positive_minutes": 333,
+          "pr_auc": 0.14859330926987094,
+          "roc_auc": 0.620895283639167,
+          "positive_rate": 0.03323353293413173,
+          "alert_minutes": 97,
+          "tp_minutes": 36,
+          "fp_minutes": 56,
+          "minute_precision": 0.391304347826087,
+          "minute_recall": 0.10810810810810811,
+          "normal_hours": 161.45,
+          "fp_episodes": 37,
+          "false_alarms_per_hour": 0.22917311861257356,
+          "false_alarms_per_day": 5.500154846701765,
+          "threshold": 0.9995,
+          "n_events": 20,
+          "events_detected": 4,
+          "event_recall": 0.2,
+          "latency_mean_min": 2.79,
+          "latency_median_min": 2.63,
+          "rca_top1_accuracy_detected": 0.25,
+          "rca_top3_accuracy_detected": 0.5,
+          "root_device_alert_rate": 0.05,
+          "per_major": {
+            "firewall": {
+              "n": 7,
+              "detected": 1,
+              "recall": 0.14285714285714285
+            },
+            "link": {
+              "n": 4,
+              "detected": 1,
+              "recall": 0.25
+            },
+            "resource": {
+              "n": 3,
+              "detected": 1,
+              "recall": 0.3333333333333333
+            },
+            "routing": {
+              "n": 2,
+              "detected": 1,
+              "recall": 0.5
+            },
+            "service": {
+              "n": 4,
+              "detected": 0,
+              "recall": 0.0
+            }
+          }
+        },
+        "events": [
+          {
+            "event_id": "groundtruth_0917040000_0924040000_6",
+            "start": "2026-09-17T09:29:47",
+            "end": "2026-09-17T09:53:21",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_7",
+            "start": "2026-09-17T11:12:49",
+            "end": "2026-09-17T11:36:38",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_22",
+            "start": "2026-09-18T02:49:43",
+            "end": "2026-09-18T02:55:18",
+            "root_cause": "chengdu-cr-1",
+            "major": "routing",
+            "subcategory": "ospf6_cost_anomaly",
+            "detected": true,
+            "latency_min": 1.28,
+            "alert_devices": [
+              "chengdu-traffic-vm"
+            ],
+            "top_device": "chengdu-traffic-vm",
+            "rca_top1": false,
+            "rca_top3": true,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_31",
+            "start": "2026-09-18T14:08:11",
+            "end": "2026-09-18T14:32:32",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_32",
+            "start": "2026-09-18T15:51:07",
+            "end": "2026-09-18T16:13:16",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_33",
+            "start": "2026-09-18T17:14:06",
+            "end": "2026-09-18T17:24:19",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_timeout",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_36",
+            "start": "2026-09-18T19:32:51",
+            "end": "2026-09-18T20:02:07",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_41",
+            "start": "2026-09-19T00:32:21",
+            "end": "2026-09-19T01:01:27",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "cpu_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_58",
+            "start": "2026-09-20T08:38:41",
+            "end": "2026-09-20T09:06:44",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "resource",
+            "subcategory": "memory_pressure",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_59",
+            "start": "2026-09-20T09:41:16",
+            "end": "2026-09-20T10:01:19",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "rate_limit",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_64",
+            "start": "2026-09-20T13:49:27",
+            "end": "2026-09-20T13:56:47",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "port_block",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_76",
+            "start": "2026-09-21T06:04:02",
+            "end": "2026-09-21T06:28:30",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_79",
+            "start": "2026-09-21T08:31:56",
+            "end": "2026-09-21T08:41:35",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "acl_drop",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_90",
+            "start": "2026-09-21T19:11:50",
+            "end": "2026-09-21T19:18:53",
+            "root_cause": "chengdu-cr-2",
+            "major": "routing",
+            "subcategory": "wrong_static_route",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_91",
+            "start": "2026-09-22T00:49:30",
+            "end": "2026-09-22T00:51:43",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_error",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_93",
+            "start": "2026-09-22T01:14:33",
+            "end": "2026-09-22T01:24:42",
+            "root_cause": "chengdu-service-vm-3",
+            "major": "resource",
+            "subcategory": "cpu_pressure",
+            "detected": true,
+            "latency_min": 0.45,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": true,
+            "rca_top3": true,
+            "root_device_alerted": true
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_98",
+            "start": "2026-09-22T08:48:01",
+            "end": "2026-09-22T08:56:42",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": true,
+            "latency_min": 3.98,
+            "alert_devices": [
+              "chengdu-service-vm-3"
+            ],
+            "top_device": "chengdu-service-vm-3",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_110",
+            "start": "2026-09-22T18:03:59",
+            "end": "2026-09-22T18:15:45",
+            "root_cause": "chengdu-traffic-vm",
+            "major": "link",
+            "subcategory": "loss",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_114",
+            "start": "2026-09-23T04:53:33",
+            "end": "2026-09-23T05:18:50",
+            "root_cause": "chengdu-fw",
+            "major": "firewall",
+            "subcategory": "default_route_error",
+            "detected": true,
+            "latency_min": 5.45,
+            "alert_devices": [
+              "chengdu-cr-1",
+              "chengdu-cr-2"
+            ],
+            "top_device": "chengdu-cr-2",
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          },
+          {
+            "event_id": "groundtruth_0917040000_0924040000_130",
+            "start": "2026-09-24T01:22:26",
+            "end": "2026-09-24T01:33:44",
+            "root_cause": "chengdu-service-vm-1",
+            "major": "service",
+            "subcategory": "auth_timeout",
+            "detected": false,
+            "latency_min": null,
+            "alert_devices": [],
+            "top_device": null,
+            "rca_top1": false,
+            "rca_top3": false,
+            "root_device_alerted": false
+          }
+        ],
+        "fit_seconds": 23.9
+      }
+    }
+  },
+  "pooled": {
+    "all_sites": {
+      "primary": {
+        "n_minutes": 50400,
+        "n_valid_minutes": 50163,
+        "n_positive_minutes": 1279,
+        "pr_auc": 0.3185686239164009,
+        "roc_auc": 0.7339976436694065,
+        "positive_rate": 0.0254968801706437,
+        "alert_minutes": 620,
+        "tp_minutes": 342,
+        "fp_minutes": 222,
+        "minute_precision": 0.6063829787234043,
+        "minute_recall": 0.26739640344018767,
+        "normal_hours": 814.7333333333333,
+        "fp_episodes": 148,
+        "false_alarms_per_hour": 0.18165452908927257,
+        "false_alarms_per_day": 4.3597086981425415,
+        "n_events": 80,
+        "events_detected": 25,
+        "event_recall": 0.3125,
+        "latency_mean_min": 3.0104,
+        "latency_median_min": 2.5,
+        "rca_top1_accuracy_detected": 0.84,
+        "rca_top3_accuracy_detected": 0.92,
+        "root_device_alert_rate": 0.2625,
+        "per_major": {
+          "firewall": {
+            "n": 22,
+            "detected": 5,
+            "recall": 0.22727272727272727
+          },
+          "link": {
+            "n": 17,
+            "detected": 1,
+            "recall": 0.058823529411764705
+          },
+          "resource": {
+            "n": 22,
+            "detected": 18,
+            "recall": 0.8181818181818182
+          },
+          "routing": {
+            "n": 15,
+            "detected": 1,
+            "recall": 0.06666666666666667
+          },
+          "service": {
+            "n": 4,
+            "detected": 0,
+            "recall": 0.0
+          }
+        }
+      },
+      "netflow_candidate": {
+        "n_minutes": 50400,
+        "n_valid_minutes": 50163,
+        "n_positive_minutes": 1279,
+        "pr_auc": 0.3569957551316111,
+        "roc_auc": 0.743013074496731,
+        "positive_rate": 0.0254968801706437,
+        "alert_minutes": 655,
+        "tp_minutes": 386,
+        "fp_minutes": 212,
+        "minute_precision": 0.6454849498327759,
+        "minute_recall": 0.3017982799061767,
+        "normal_hours": 814.7333333333333,
+        "fp_episodes": 122,
+        "false_alarms_per_hour": 0.14974224695196792,
+        "false_alarms_per_day": 3.59381392684723,
+        "n_events": 80,
+        "events_detected": 29,
+        "event_recall": 0.3625,
+        "latency_mean_min": 2.970689655172414,
+        "latency_median_min": 2.5,
+        "rca_top1_accuracy_detected": 0.7241379310344828,
+        "rca_top3_accuracy_detected": 0.8275862068965517,
+        "root_device_alert_rate": 0.275,
+        "per_major": {
+          "firewall": {
+            "n": 22,
+            "detected": 7,
+            "recall": 0.3181818181818182
+          },
+          "link": {
+            "n": 17,
+            "detected": 1,
+            "recall": 0.058823529411764705
+          },
+          "resource": {
+            "n": 22,
+            "detected": 18,
+            "recall": 0.8181818181818182
+          },
+          "routing": {
+            "n": 15,
+            "detected": 3,
+            "recall": 0.2
+          },
+          "service": {
+            "n": 4,
+            "detected": 0,
+            "recall": 0.0
+          }
+        }
+      }
+    },
+    "four_original_sites": {
+      "primary": {
+        "n_minutes": 40320,
+        "n_valid_minutes": 40143,
+        "n_positive_minutes": 946,
+        "pr_auc": 0.37746314954518195,
+        "roc_auc": 0.7348895757813799,
+        "positive_rate": 0.023565752435044714,
+        "alert_minutes": 564,
+        "tp_minutes": 326,
+        "fp_minutes": 186,
+        "minute_precision": 0.63671875,
+        "minute_recall": 0.34460887949260044,
+        "normal_hours": 653.2833333333333,
+        "fp_episodes": 117,
+        "false_alarms_per_hour": 0.17909533892899968,
+        "false_alarms_per_day": 4.298288134295992,
+        "n_events": 60,
+        "events_detected": 22,
+        "event_recall": 0.36666666666666664,
+        "latency_mean_min": 3.161363636363637,
+        "latency_median_min": 2.55,
+        "rca_top1_accuracy_detected": 0.9090909090909091,
+        "rca_top3_accuracy_detected": 0.9545454545454546,
+        "root_device_alert_rate": 0.3333333333333333,
+        "per_major": {
+          "firewall": {
+            "n": 15,
+            "detected": 5,
+            "recall": 0.3333333333333333
+          },
+          "link": {
+            "n": 13,
+            "detected": 0,
+            "recall": 0.0
+          },
+          "resource": {
+            "n": 19,
+            "detected": 17,
+            "recall": 0.8947368421052632
+          },
+          "routing": {
+            "n": 13,
+            "detected": 0,
+            "recall": 0.0
+          }
+        }
+      },
+      "netflow_candidate": {
+        "n_minutes": 40320,
+        "n_valid_minutes": 40143,
+        "n_positive_minutes": 946,
+        "pr_auc": 0.41977891673447515,
+        "roc_auc": 0.7427196233952624,
+        "positive_rate": 0.023565752435044714,
+        "alert_minutes": 558,
+        "tp_minutes": 350,
+        "fp_minutes": 156,
+        "minute_precision": 0.691699604743083,
+        "minute_recall": 0.3699788583509514,
+        "normal_hours": 653.2833333333333,
+        "fp_episodes": 85,
+        "false_alarms_per_hour": 0.13011199836722198,
+        "false_alarms_per_day": 3.1226879608133276,
+        "n_events": 60,
+        "events_detected": 25,
+        "event_recall": 0.4166666666666667,
+        "latency_mean_min": 2.9995999999999996,
+        "latency_median_min": 2.5,
+        "rca_top1_accuracy_detected": 0.8,
+        "rca_top3_accuracy_detected": 0.88,
+        "root_device_alert_rate": 0.35,
+        "per_major": {
+          "firewall": {
+            "n": 15,
+            "detected": 6,
+            "recall": 0.4
+          },
+          "link": {
+            "n": 13,
+            "detected": 0,
+            "recall": 0.0
+          },
+          "resource": {
+            "n": 19,
+            "detected": 17,
+            "recall": 0.8947368421052632
+          },
+          "routing": {
+            "n": 13,
+            "detected": 2,
+            "recall": 0.15384615384615385
+          }
+        }
+      }
+    }
+  }
+}
