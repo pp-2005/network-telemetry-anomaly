@@ -141,6 +141,12 @@ Wuhan Phase 2 (90,651 device-minutes, 20 incidents: firewall 7, link 4, resource
 
 Does retraining the same forests from scratch on each site's own Phase 1 normal minutes fix Wuhan? **No.** Fresh site-local forests (54 primary / 86 candidate features, 21-24 s fit each) give on Wuhan: primary 3/20, PR-AUC 0.1034, FP 4.61/day; candidate 4/20, PR-AUC 0.1486, FP 5.50/day. On the four original sites, site-local training is not better than frozen+local percentile calibration (primary 22/60, FP 4.30 vs 2.65/day; candidate 25/60, FP 3.12 vs 2.53/day). All 5 sites pooled: primary 25/80, PR 0.3186, FP 4.36/day; candidate 29/80, PR 0.3570, FP 3.59/day (candidate firewall 7/22 vs 5/22, routing 3/15 vs 1/15; link 1/17 both, service 0/4 both). The remaining Wuhan gap is feature/task difficulty, not only frozen-forest transfer. Full tables: [docs/SITE_LOCAL_TRAINING.md](docs/SITE_LOCAL_TRAINING.md); reports `reports/site_local_training_validation*`; script `scripts/train_site_local.py`.
 
+### Wuhan feature-level domain shift and feature adaptation (v0.3 addendum)
+
+Compared Chengdu Phase 1 normal vs Wuhan Phase 1 normal per device×feature: 8/54 primary features have median |shift| > 1 Chengdu MAD on Wuhan (only 2/54 at each other site), and 11/54 have median KS > 0.30 (others 2-4). The traffic block is the distinguishing shift: tx/total/rx bytes 2.1 MAD median (KS 0.64), tx/total/rx packets 1.8 MAD (KS ~0.52), traffic_asymmetry 1.1 MAD; br-2 +6.3 MAD tx bytes, service-vm-1 **+393 MAD traffic and 202× scale**. `filesystem_used_ratio` is huge but shifts at **all** sites (8.7-10.6 MAD, KS~1.0), so not a Wuhan-specific explanation. Candidate NetFlow extras are shifted only on border routers (nf_ens4_bytes_share +60.8/+38.6 MAD on br-1/br-2).
+
+Target-site feature alignment used frozen forests and target Phase 1 normal only: affine location/scale alignment to Chengdu normal; quantile marginal alignment; and +localcal (rebuild percentile reference on aligned target Phase 1 normal). Four original sites vs baseline frozen+local normal_only (primary 22/60, PR 0.3868, 2.65 FP/day; candidate 24/60, 0.4165, 2.53): **affine** primary 17/60, 0.4241, 0.29; candidate 19/60, 0.4035, 0.51; **quantile** primary 33/60, 0.2593, 21.23 FP/day; candidate 28/60, 0.4194, 5.84; **affine+localcal** primary 27/60, 0.4225, 4.48; candidate **29/60, 0.4587, 2.65**; **quantile+localcal** primary 25/60, 0.3690, 4.74; candidate 28/60, 0.4232, 3.12. On Wuhan the baseline is 2/20 both; quantile reaches 6/20 primary (PR 0.3006, 1.78 FP/day) and candidate **7/20 (PR 0.3913, 1.19)**, while affine+localcal gives primary 4/20 (0.2101, 2.82) and candidate 5/20 (0.3281, 1.49). All-five pooled affine+localcal candidate 34/80, PR 0.4250, 2.42/day; primary 31/80, 0.3693, 4.15/day. Link stays 0/13 on four sites and service 0/4. These are exploratory post-hoc variants on the same holdouts: **no promotion**; affine+localcal is a v0.4 hypothesis to test on new sites. Full details: [docs/WUHAN_DOMAIN_SHIFT.md](docs/WUHAN_DOMAIN_SHIFT.md); reports `reports/domain_shift_*`, `reports/feature_adaptation_validation*`; scripts `diagnose_domain_shift.py`, `evaluate_feature_adaptation.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -191,6 +197,8 @@ python scripts/validate_multisite.py --sites guangzhou,nanjing,shenyang,xian --p
 python scripts/calibrate_multisite.py --sites guangzhou,nanjing,shenyang,xian --prefix calibrated_multisite
 python scripts/operating_curve.py  # alpha sweep + paired bootstrap at local calibration
 python scripts/train_site_local.py --sites guangzhou,nanjing,shenyang,xian,wuhan --prefix site_local_training
+python scripts/diagnose_domain_shift.py --site wuhan --compare-sites guangzhou,nanjing,shenyang,xian,wuhan
+python scripts/evaluate_feature_adaptation.py --sites guangzhou,nanjing,shenyang,xian,wuhan --methods affine,quantile --prefix feature_adaptation
 python -m unittest discover -s tests -v
 ```
 
@@ -237,9 +245,9 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 18 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty helpers)
+├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -261,6 +269,7 @@ network-telemetry-anomaly/
 - Bootstrap over 60 incidents shows the candidate's local-calibration recall edge is not statistically significant (+3.3 pp overall, 95% CI [0, +8.3] pp; firewall +6.7 pp CI [0, +20] pp). Raising alpha to 0.002 recovers only 1/13 link events at 8-10 FP/day; useful link recall needs alpha 0.01-0.02 (30-50 FP/day).
 - **Fifth-site stress test (Wuhan, 20 incidents): both frozen models fail.** Zero-shot they alert on 98.8-99.0% of minutes (PR-AUC 0.0304 equals the 3.3% base rate; minute precision 0.034), so 20/20 event recall is meaningless. Local normal_only calibration cuts alerts to 42/29 minutes but recall is only 2/20 for both (resource only; firewall 0/7, link 0/4, routing 0/2, service 0/4). Cross-site generalization is not established; report this failure with the four-site results.
 - **Per-site normal retraining does not fix Wuhan:** fresh forests on Wuhan Phase 1 normal give primary 3/20 (PR 0.1034, FP 4.61/day) and candidate 4/20 (PR 0.1486, FP 5.50/day); on four sites retraining is not better than frozen+local calibration (FP 4.30/3.12 vs 2.65/2.53 at 22/25 vs 22/24 events). Candidate keeps a small edge but link/service remain weak.
+- **Wuhan domain shift is feature-level:** traffic-rate and packet-rate features shift broadly (2.1/1.8 MAD median, KS ~0.64/0.52), service-vm-1 is an extreme 202× scale outlier, and border-router NetFlow shares shift 39-61 MAD. Frozen forests + target-site affine alignment + local percentile recalibration is exploratory-positive for candidate on four sites (29/60, PR 0.4587, FP 2.65/day vs baseline 24/60, 0.4165, 2.53) but Wuhan remains only 5/20 with 1.49 FP/day; not promoted. Pure quantile alignment helps Wuhan (7/20 candidate) but causes 21/day primary FP at other sites.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 

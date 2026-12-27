@@ -82,3 +82,17 @@ PR-AUC 0.1486, FP 5.50/day (link 1/4, firewall 1/7, resource 1/3, routing 1/2,
 service 0/4 for candidate). It slightly raises recall from 2/20 but ranks badly
 and fires too often; a site-local forest is **not** a fix. Details and the
 four-site comparison are in [SITE_LOCAL_TRAINING.md](SITE_LOCAL_TRAINING.md).
+
+## Follow-up: feature-level domain shift and alignment
+
+Feature diagnostics (Chengdu Phase 1 normal vs Wuhan Phase 1 normal) show a
+broad Wuhan-specific traffic shift: 8/54 primary features have median |shift|
+> 1 Chengdu MAD (others: 2/54), led by tx/total/rx bytes (2.1 MAD, KS 0.64),
+packet rates (1.8 MAD) and traffic_asymmetry (1.1 MAD). service-vm-1 has a
+393 MAD traffic shift and 202× scale; br-2 tx bytes shift +6.3 MAD. Filesystem
+is shifted at every site and is not Wuhan-specific. Target-site affine
+alignment + local percentile recalibration recovers candidate from 2 to 5/20
+events on Wuhan (PR 0.328, FP 1.49/day; four-site candidate 29/60, PR 0.4587,
+2.65 FP/day) — exploratory only, still link 0/4 and not promoted. Pure
+quantile alignment reaches 7/20 candidate but causes 5.84 FP/day candidate /
+21.23 primary on four sites. Full report: [WUHAN_DOMAIN_SHIFT.md](WUHAN_DOMAIN_SHIFT.md).
