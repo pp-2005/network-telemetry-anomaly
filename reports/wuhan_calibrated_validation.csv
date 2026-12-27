@@ -1,0 +1,9 @@
+model,calibration,site,n_features,n_minutes,n_events,events_detected,event_recall,pr_auc,roc_auc,false_alarms_per_day,minute_precision,minute_recall,latency_mean_min,latency_median_min,rca_top1,rca_top3,link_detected,link_n,firewall_detected,firewall_n,resource_detected,resource_n,routing_detected,routing_n,service_detected,service_n,sites
+primary,normal_only,wuhan,54,10080,20,2,0.1,0.1406,0.5973,1.93,0.605,0.069,5.17,5.17,1.0,1.0,0,4,0,7,2,3,0,2,0,4,
+primary,label_free,wuhan,54,10080,20,1,0.05,0.1358,0.6003,1.93,0.5,0.045,7.88,7.88,1.0,1.0,0,4,0,7,1,3,0,2,0,4,
+netflow_candidate,normal_only,wuhan,86,10080,20,2,0.1,0.2351,0.6664,0.45,0.92,0.069,5.17,5.17,1.0,1.0,0,4,0,7,2,3,0,2,0,4,
+netflow_candidate,label_free,wuhan,86,10080,20,1,0.05,0.2558,0.6691,0.45,0.882,0.045,7.88,7.88,1.0,1.0,0,4,0,7,1,3,0,2,0,4,
+primary,normal_only,POOLED,54,10080,20,2,0.1,0.1406,0.5973,1.93,0.605,0.069,5.17,5.17,1.0,1.0,0,4,0,7,2,3,0,2,0,4,1.0
+primary,label_free,POOLED,54,10080,20,1,0.05,0.1358,0.6003,1.93,0.5,0.045,7.88,7.88,1.0,1.0,0,4,0,7,1,3,0,2,0,4,1.0
+netflow_candidate,normal_only,POOLED,86,10080,20,2,0.1,0.2351,0.6664,0.45,0.92,0.069,5.17,5.17,1.0,1.0,0,4,0,7,2,3,0,2,0,4,1.0
+netflow_candidate,label_free,POOLED,86,10080,20,1,0.05,0.2558,0.6691,0.45,0.882,0.045,7.88,7.88,1.0,1.0,0,4,0,7,1,3,0,2,0,4,1.0

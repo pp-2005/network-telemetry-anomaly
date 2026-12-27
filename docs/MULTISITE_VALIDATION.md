@@ -129,3 +129,12 @@ Phase 1 reference, the candidate reaches 24/60 events, firewall 6/15, PR-AUC
 recall because incident scores contaminate the reference tail. The candidate
 remains the preferred v0.3 candidate, not auto-promoted. See
 [LOCAL_CALIBRATION.md](LOCAL_CALIBRATION.md).
+
+## Fifth-site stress test (Wuhan)
+
+A later fifth site, Wuhan Phase 2 (90,651 device-minutes, 20 incidents), is a
+negative stress test for both frozen models: zero-shot alerts cover 98.8-99.0%
+of minutes (PR-AUC 0.0304 = 3.3% base rate; minute precision 0.034), and local
+normal_only calibration recovers only 2/20 events for both. The four-site
+conclusion does not generalize automatically. See
+[WUHAN_VALIDATION.md](WUHAN_VALIDATION.md) and `reports/wuhan_*`.

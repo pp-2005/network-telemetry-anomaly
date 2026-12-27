@@ -106,3 +106,12 @@ link, PR-AUC +0.030, FP/day 2.65 -> 2.53, minute precision +0.017.
    54-feature bundle as deployed default; next work is contamination-robust
    calibration without calibration labels (or a verified clean baseline window),
    Nanjing diagnosis, and link/firewall-specific features.
+
+## Fifth-site note (Wuhan)
+
+Wuhan (Phase 2: 90,651 device-minutes, 20 incidents) breaks both frozen models:
+zero-shot alerts cover 98.8-99.0% of minutes (PR-AUC 0.0304 = base rate), and
+local normal_only calibration leaves only 2/20 events for both (candidate
+PR-AUC 0.2351 / FP 0.45/day; primary 0.1406 / 1.93/day; label_free 1/20).
+Per-site percentile calibration is necessary but not sufficient under strong
+domain shift. Full report: [WUHAN_VALIDATION.md](WUHAN_VALIDATION.md).

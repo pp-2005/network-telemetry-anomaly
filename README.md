@@ -124,6 +124,19 @@ At the local normal-only calibration point we swept alpha 5e-4 -> 2e-2 and ran a
 - **Lowering the threshold is not a free win.** Link recall becomes non-zero only at alpha 0.002 (1/13 both models) where FP/day is 9.92 primary / 8.38 candidate; alpha 0.01 gives link 4/13 primary vs 3/13 candidate at 30-34 FP/day. No alpha reaches useful link/firewall recall at an acceptable false-alarm budget.
 - Decision unchanged: no automatic promotion; candidate remains preferred v0.3 candidate pending link/firewall-specific features and a genuinely label-free contamination-robust calibration.
 
+### Fifth-site stress test — Wuhan (v0.2 addendum)
+
+Wuhan Phase 2 (90,651 device-minutes, 20 incidents: firewall 7, link 4, resource 3, routing 2, service 4) is a fifth unseen site evaluated after the four-site study; protocol and full numbers are in [docs/WUHAN_VALIDATION.md](docs/WUHAN_VALIDATION.md).
+
+| Setting | Model | PR-AUC | Alerts / minute precision | Events | FP/day |
+|---|---|---:|---|---:|---:|
+| zero-shot | Primary | 0.0304 | 9,955/10,080 minutes; precision 0.034 | 20/20* | 0.30* |
+| zero-shot | NetFlow candidate | 0.0304 | 9,978/10,080 minutes; precision 0.034 | 20/20* | 1.49* |
+| local normal_only | Primary | 0.1406 | 42; precision 0.605 | 2/20 | 1.93 |
+| local normal_only | NetFlow candidate | **0.2351** | 29; precision **0.920** | 2/20 | **0.45** |
+
+\*Both frozen models collapse to **near-always-alert** zero-shot (98.8-99.0% of minutes; PR-AUC equals the 3.3% positive rate, ROC 0.453). The 20/20 event recall and low FP-episodes are artifacts of continuous alerts; minute precision 0.034 exposes the failure. Local normal_only calibration repairs alert volume but recall is only 2/20 (resource 2/3; firewall 0/7, link 0/4, routing 0/2, service 0/4). Candidate is less bad than primary after calibration but **both fail on Wuhan**. Cross-site generalization is not established; report Wuhan alongside the four-site results.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -220,8 +233,8 @@ network-telemetry-anomaly/
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 18 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty helpers)
-├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md
+├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -241,6 +254,7 @@ network-telemetry-anomaly/
 - Zero-shot multi-site validation (Guangzhou, Nanjing, Shenyang, Xian; 60 incidents): the candidate beats the frozen primary on PR-AUC and FP/day at all four sites (pooled PR-AUC 0.254 -> 0.359, FP/day 11.54 -> 4.11, precision 0.304 -> 0.597), but pooled events only move 19 -> 20/60, firewall stays 2/15, link is 0/13 for both and RCA among detected events is lower. Zero-shot FP/day is still elevated versus Chengdu, so per-site normal-only threshold calibration is required before promotion or any cross-site production claim.
 - Local normal-only percentile calibration (Phase 1 reference, forests frozen) improves both models: candidate 20 -> 24/60 events, firewall 2 -> 6/15, FP/day 4.11 -> 2.53, PR-AUC 0.359 -> 0.417; primary 19 -> 22/60, firewall 2 -> 5/15, FP/day 11.54 -> 2.65. Candidate edges primary under the same calibration but link stays 0/13 for both, Nanjing regresses to 2/11, and normal_only uses calibration-period incident labels for exclusion; label-free calibration over-corrects (11-13/60 recall). Per-site calibration without calibration labels (clean baseline or contamination-robust tail fit) and link-specific features are the next blockers.
 - Bootstrap over 60 incidents shows the candidate's local-calibration recall edge is not statistically significant (+3.3 pp overall, 95% CI [0, +8.3] pp; firewall +6.7 pp CI [0, +20] pp). Raising alpha to 0.002 recovers only 1/13 link events at 8-10 FP/day; useful link recall needs alpha 0.01-0.02 (30-50 FP/day).
+- **Fifth-site stress test (Wuhan, 20 incidents): both frozen models fail.** Zero-shot they alert on 98.8-99.0% of minutes (PR-AUC 0.0304 equals the 3.3% base rate; minute precision 0.034), so 20/20 event recall is meaningless. Local normal_only calibration cuts alerts to 42/29 minutes but recall is only 2/20 for both (resource only; firewall 0/7, link 0/4, routing 0/2, service 0/4). Cross-site generalization is not established; report this failure with the four-site results.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 

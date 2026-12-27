@@ -74,3 +74,8 @@ high alpha either (e.g. link 3/13 vs primary 4/13 at alpha 0.01).
   contamination-robust calibration (exploratory tries with naive top-trimming,
   parametric tail fits, quantile transfer and role alpha correction did not
   yield a usable calibration and were not promoted to reports).
+- **Exploratory site-aggregation check:** replacing max device percentile with
+  top-k mean (k=2,3,5,9 per timestamp) was much worse at a matched site-level
+  normal calibration (pooled events fell from 17/60 to <=5/60 primary and from
+  19/60 to <=5/60 candidate; link stayed 0 in every k). There is no evidence of
+  a coordinated multi-device link signature in these scores; max (k=1) remains.

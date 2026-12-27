@@ -25,6 +25,7 @@
 - External holdout: Chengdu Phase 2, 2026-09-17 04:00 → 2026-09-24 04:00 UTC; 90,720 device-minutes; 14 incidents (34 training incidents in Phase 1).
 - Confirmatory holdout: Chengdu Phase 3, 2026-10-01 04:00 → 2026-10-15 03:59 UTC; 181,424 device-minutes; 43 incidents (resource 17, link 13, firewall 7, routing 6). Scored with the frozen primary bundle and the same pre-specified ablation variants; never used for fitting or selection.
 - Multi-site zero-shot holdout: Guangzhou, Nanjing, Shenyang and Xian Phase 2 (2026-09-17 → 2026-09-24 UTC), 362,860 device-minutes total, 60 incidents (resource 19, firewall 15, link 13, routing 13). Both frozen bundles scored after role-based device-ID mapping; no target-site fitting or calibration.
+- Fifth-site stress test: Wuhan Phase 2 (same window), 90,651 device-minutes, 20 incidents (firewall 7, link 4, resource 3, routing 2, service 4). Both frozen bundles fail here (see below).
 
 ## Metrics at the fixed operating point
 
@@ -99,10 +100,17 @@ Forests stay frozen; each site's per-device percentile reference is rebuilt from
 - Raising alpha lowers the threshold but is not a free win: alpha 0.002 gives link 1/13 for both at 8.4-9.9 FP/day; alpha 0.01-0.02 gives link 4-6/13 at 30-50 FP/day. No point reaches both useful link/firewall recall and an acceptable false-alarm budget. At alpha 0.01 primary link 4/13 vs candidate 3/13, so the candidate is not uniformly better at high alpha.
 - Full table: `docs/OPERATING_CURVE.md`; reproducible via `python scripts/operating_curve.py` -> `reports/operating_curve_multisite_validation.json` / `.csv`.
 
+### Fifth-site stress test: Wuhan fails
+
+- Zero-shot on Wuhan (20 incidents), both frozen models alert on **98.8-99.0% of all minutes** (primary 9,955/10,080, candidate 9,978/10,080). PR-AUC is 0.0304 = the 3.3% positive-minute base rate and ROC-AUC is 0.453: no ranking signal. The apparent 20/20 event recall is meaningless at minute precision 0.034; low FP-episodes/day is an artifact of continuous alerts overlapping incident windows.
+- After per-site normal_only calibration, alerts drop to 42 (primary) / 29 (candidate) minutes and FP/day to 1.93 / 0.45, but both models detect only **2/20** events (resource 2/3; firewall 0/7, link 0/4, routing 0/2, service 0/4); PR-AUC 0.1406 primary / 0.2351 candidate. Label_free is also 1/20.
+- The candidate is less bad than primary after calibration but neither generalizes to Wuhan. Cross-site generalization is **not established**; the four-site result must be read with this fifth-site failure. See `docs/WUHAN_VALIDATION.md` and `reports/wuhan_*`.
+
 ## Known failure modes
 - Link delay/loss and firewall policy/rate-limit faults often show no distinctive host/interface/routing deviation within the selected threshold. NetFlow aggregates only partially address this: pooled link recall is 1/19 either way; the full block raises pooled firewall recall only to 1/9, and the Phase 2 duration-share link gain did not replicate on Phase 3.
 - NetFlow aggregate features can change Isolation Forest ranking in both directions: on Phase 2 the full block lowered events 4/14 -> 3/14 and PR-AUC 0.268 -> 0.206; on Phase 3 it raised events 11/43 -> 13/43 and PR-AUC 0.2985 -> 0.3941 while cutting FP/day 4.23 -> 0.44.
 - Cross-site zero-shot transfer is still weak for link faults: both frozen models catch 0/13 link incidents on four unseen sites and only 2/15 firewall incidents; candidate PR-AUC/FP advantages replicate at all four sites, but its event-recall edge is one incident and its RCA among detected events is lower. Frozen Chengdu percentile thresholds also produce higher false-alarm rates on new sites (candidate 4.11/day pooled vs 0.44/day on Chengdu Phase 3).
+- **Site shift can break both models completely:** on the fifth site Wuhan, zero-shot alerts cover 99% of minutes (PR-AUC = base rate, precision 0.034) and local calibration recovers only 2/20 events. The model must not be presented as cross-site general; per-site normal training or a domain-adaptive calibration method is required.
 - Very short incidents (about 1 minute) are easily missed after EMA smoothing.
 - Resource faults dominate the experimental triage predictions; external triage accuracy equals the majority-class baseline.
 - Small external samples (Phase 2: 14 incidents, 4 detected; Phase 3: 43 incidents, 11 baseline / 13 NetFlow detected) mean per-family and RCA estimates have high uncertainty.

@@ -35,7 +35,7 @@ def _pooled_row(model: str, alpha: float, m: dict) -> dict:
         "minute_precision": round(float(m["minute_precision"]), 3),
         "minute_recall": round(float(m["minute_recall"]), 3),
     }
-    for major in ("link", "firewall", "resource", "routing"):
+    for major in ("link", "firewall", "resource", "routing", "service"):
         row[f"{major}_detected"] = int(m["per_major"].get(major, {}).get("detected", 0))
         row[f"{major}_n"] = int(m["per_major"].get(major, {}).get("n", 0))
     return row
