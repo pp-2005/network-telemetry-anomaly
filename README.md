@@ -173,6 +173,12 @@ A second pre-registration was committed before downloading Shanghai data ([docs/
 
 **Pre-registered decision rule NOT satisfied for the candidate on Shanghai:** events 6→11 ✓, PR-AUC 0.2740→0.4038 ✓, but FP/day 0.60→2.08 is **+1.48 > the allowed +1.0** ✗. Do not relax the threshold after seeing the result. Combined fresh-site evidence is **mixed**: Beida passed the rule, Shanghai failed the FP-budget criterion despite improving recall/PR. Secondary `quantile+localcal` candidate reached 11/23, PR 0.4585, FP 1.34/day, but it was not the pre-registered primary treatment and cannot reverse the outcome. Treatment families (candidate): firewall 2/4, link 2/4, resource 4/7, routing 1/1, service 2/7. **No untouched benchmark site remains; no promotion** — frozen 54-feature primary default, NetFlow candidate preferred, affine+localcal remains an unconfirmed lead. Full report: [docs/SHANGHAI_VALIDATION.md](docs/SHANGHAI_VALIDATION.md); reports `reports/shanghai_*`, `reports/feature_adaptation_shanghai_validation*`.
 
+### False-alarm-budget threshold calibration (v0.4 addendum)
+
+Because fixed alpha=5e-4 gave site-level FP 0.45-5.54/day, we chose thresholds per site/model/method from **Phase 1 normal site-score alert minutes/day** (not episode counts — a near-continuous alert is one episode) to target **5 or 15 alert-minutes/day**, then applied them unchanged to Phase 2 (all 7 sites, 120 incidents; exploratory, no untouched site remains).
+
+At the 5/day budget (pooled): candidate **baseline normal_only 35/120 events, PR 0.3097, FP minutes 3.57/day**; **affine+localcal 52/120, PR 0.4273, FP minutes 6.06/day**, episode FP/day 2.19 vs 1.90; quantile+localcal 50/120, PR 0.3979, 5.97 min/day. Primary baseline 33/120, 0.2715, 4.22; primary affine 44/120, 0.3386, 7.26. At 15/day: candidate affine 55/120 (PR 0.4273) but 18.78 actual FP minutes/day vs baseline 45/120, 0.3097, 11.06. **The Phase 1 budget is not guaranteed on Phase 2**: Shanghai affine at a 5/day target still has 11/23 events with **13.55** alert-minutes/day (2.8x expected), so it does not rescue the pre-registered failure; Beida affine remains within budget (7/17, 2.97/day vs baseline 3/17, 3.71). No promotion; budget calibration is a better diagnostic, not a solution to temporal drift. Full numbers: [docs/BUDGETED_CALIBRATION.md](docs/BUDGETED_CALIBRATION.md); reports `reports/budgeted_calibration_validation.*`; script `scripts/evaluate_budgeted_calibration.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -274,7 +280,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -300,6 +306,8 @@ network-telemetry-anomaly/
 - **Beida fresh-site check passed the pre-registered rule for adaptation:** affine+localcal candidate 7/17 events, PR-AUC 0.4396, FP 2.38/day vs local-normal_only baseline 3/17, 0.1708, 2.53 (primary 4/17, 0.1639, 5.35); zero-shot again alerts 99.6% minutes. Link 0/4 and routing 0/1 remain; one fresh site only — no promotion, Shanghai next.
 
 - **Shanghai confirmatory check did NOT pass the pre-registered rule:** affine+localcal candidate 11/23 events (vs 6/23 baseline), PR 0.4038 (vs 0.2740) but FP 2.08 vs 0.60/day (+1.48 > allowed +1.0); primary 9/23, 0.3932, 1.64. Zero-shot again alerts 98.5-98.9% of minutes. Secondary quantile+localcal candidate 11/23, PR 0.4585, FP 1.34/day is exploratory only. Fresh-site evidence mixed; no untouched site left; no promotion.
+
+- **Budgeted threshold calibration does not guarantee the budget out-of-time:** targeting 5 alert-min/day from Phase 1 normal, candidate affine+localcal gets 52/120 events (PR 0.4273) vs baseline 35/120 (0.3097), but actual Phase 2 false-alarm minutes are 6.06/day vs 3.57 and Shanghai affine is 13.55/day (2.8x expected, 11/23 events vs baseline 6/23). At 15/day target candidate affine 55/120 but 18.78 actual. No promotion.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
