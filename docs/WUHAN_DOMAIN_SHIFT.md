@@ -181,3 +181,7 @@ primary 22/60, candidate 24/60; Wuhan baseline was 2/20 both.
 - `src/ntad/adaptation.py` → `AffineAlignment`, `QuantileAlignment`
 - `scripts/evaluate_feature_adaptation.py` → `reports/feature_adaptation_validation.json` / `.csv`
 - `tests/test_adaptation.py` (2 tests; suite total 20)
+
+## External follow-up: Beida fresh-site check
+
+A pre-registered test on fresh site Beida confirmed the candidate direction: affine+localcal candidate 7/17 events, PR-AUC 0.4396, FP 2.38/day vs baseline local normal_only 3/17, 0.1708, 2.53; decision rule passed. Still link 0/4, routing 0/1, one site only; no promotion. See [BEIDA_VALIDATION.md](BEIDA_VALIDATION.md) and [PREREGISTRATION_BEIDA.md](PREREGISTRATION_BEIDA.md).

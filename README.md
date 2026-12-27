@@ -147,6 +147,19 @@ Compared Chengdu Phase 1 normal vs Wuhan Phase 1 normal per device×feature: 8/5
 
 Target-site feature alignment used frozen forests and target Phase 1 normal only: affine location/scale alignment to Chengdu normal; quantile marginal alignment; and +localcal (rebuild percentile reference on aligned target Phase 1 normal). Four original sites vs baseline frozen+local normal_only (primary 22/60, PR 0.3868, 2.65 FP/day; candidate 24/60, 0.4165, 2.53): **affine** primary 17/60, 0.4241, 0.29; candidate 19/60, 0.4035, 0.51; **quantile** primary 33/60, 0.2593, 21.23 FP/day; candidate 28/60, 0.4194, 5.84; **affine+localcal** primary 27/60, 0.4225, 4.48; candidate **29/60, 0.4587, 2.65**; **quantile+localcal** primary 25/60, 0.3690, 4.74; candidate 28/60, 0.4232, 3.12. On Wuhan the baseline is 2/20 both; quantile reaches 6/20 primary (PR 0.3006, 1.78 FP/day) and candidate **7/20 (PR 0.3913, 1.19)**, while affine+localcal gives primary 4/20 (0.2101, 2.82) and candidate 5/20 (0.3281, 1.49). All-five pooled affine+localcal candidate 34/80, PR 0.4250, 2.42/day; primary 31/80, 0.3693, 4.15/day. Link stays 0/13 on four sites and service 0/4. These are exploratory post-hoc variants on the same holdouts: **no promotion**; affine+localcal is a v0.4 hypothesis to test on new sites. Full details: [docs/WUHAN_DOMAIN_SHIFT.md](docs/WUHAN_DOMAIN_SHIFT.md); reports `reports/domain_shift_*`, `reports/feature_adaptation_validation*`; scripts `diagnose_domain_shift.py`, `evaluate_feature_adaptation.py`.
 
+### Fresh-site pre-registered check — Beida (v0.4 evidence)
+
+A pre-registration was committed before downloading Beida Phase 2 ([docs/PREREGISTRATION_BEIDA.md](docs/PREREGISTRATION_BEIDA.md), commit `7db2dd4`). Beida: 90,720 device-minutes, 17 incidents (service 7, link 4, resource 3, firewall 2, routing 1); Phase 1 calibration 181,417 device-minutes, 39 incidents. Zero-shot both frozen models again alert on **10,039/10,080 minutes (99.6%)** (PR-AUC 0.0264 ≈ 3.3% base rate, minute precision 0.0295), so event recall 17/17 is meaningless.
+
+| Protocol | Model | Events | PR-AUC | ROC-AUC | FP/day | Min precision |
+|---|---|---:|---:|---:|---:|---:|
+| Baseline frozen + local normal_only | Primary | 3/17 | 0.1308 | 0.5920 | 3.27 | 0.500 |
+| Baseline frozen + local normal_only | NetFlow candidate | 3/17 | 0.1708 | 0.7290 | 2.53 | 0.561 |
+| **Pre-registered treatment: affine + localcal** | Primary | 4/17 | 0.1639 | 0.6879 | 5.35 | 0.422 |
+| **Pre-registered treatment: affine + localcal** | **NetFlow candidate** | **7/17** | **0.4396** | **0.7630** | **2.38** | **0.862** |
+
+**Decision rule passed for the candidate:** events 3→7, PR-AUC 0.1708→0.4396, FP/day 2.53→2.38 (not worse). Gain is mostly service 0/7→4/7; link stays 0/4, routing 0/1, firewall 1/2, resource 2/3. Candidate affine-only gives 6/17 at 0 FP/day and quantile+localcal gives 7/17 at 0.89 FP/day (secondary). This is fresh-site directional replication of the exploratory lead, but one site and recall only 41% — **not promoted**; next pre-register the same check on Shanghai. Full report: [docs/BEIDA_VALIDATION.md](docs/BEIDA_VALIDATION.md); reports `reports/beida_*`, `reports/feature_adaptation_beida_validation*`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -199,6 +212,7 @@ python scripts/operating_curve.py  # alpha sweep + paired bootstrap at local cal
 python scripts/train_site_local.py --sites guangzhou,nanjing,shenyang,xian,wuhan --prefix site_local_training
 python scripts/diagnose_domain_shift.py --site wuhan --compare-sites guangzhou,nanjing,shenyang,xian,wuhan
 python scripts/evaluate_feature_adaptation.py --sites guangzhou,nanjing,shenyang,xian,wuhan --methods affine,quantile --prefix feature_adaptation
+python scripts/evaluate_feature_adaptation.py --sites beida --methods affine,quantile --prefix feature_adaptation_beida
 python -m unittest discover -s tests -v
 ```
 
@@ -247,7 +261,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -270,6 +284,7 @@ network-telemetry-anomaly/
 - **Fifth-site stress test (Wuhan, 20 incidents): both frozen models fail.** Zero-shot they alert on 98.8-99.0% of minutes (PR-AUC 0.0304 equals the 3.3% base rate; minute precision 0.034), so 20/20 event recall is meaningless. Local normal_only calibration cuts alerts to 42/29 minutes but recall is only 2/20 for both (resource only; firewall 0/7, link 0/4, routing 0/2, service 0/4). Cross-site generalization is not established; report this failure with the four-site results.
 - **Per-site normal retraining does not fix Wuhan:** fresh forests on Wuhan Phase 1 normal give primary 3/20 (PR 0.1034, FP 4.61/day) and candidate 4/20 (PR 0.1486, FP 5.50/day); on four sites retraining is not better than frozen+local calibration (FP 4.30/3.12 vs 2.65/2.53 at 22/25 vs 22/24 events). Candidate keeps a small edge but link/service remain weak.
 - **Wuhan domain shift is feature-level:** traffic-rate and packet-rate features shift broadly (2.1/1.8 MAD median, KS ~0.64/0.52), service-vm-1 is an extreme 202× scale outlier, and border-router NetFlow shares shift 39-61 MAD. Frozen forests + target-site affine alignment + local percentile recalibration is exploratory-positive for candidate on four sites (29/60, PR 0.4587, FP 2.65/day vs baseline 24/60, 0.4165, 2.53) but Wuhan remains only 5/20 with 1.49 FP/day; not promoted. Pure quantile alignment helps Wuhan (7/20 candidate) but causes 21/day primary FP at other sites.
+- **Beida fresh-site check passed the pre-registered rule for adaptation:** affine+localcal candidate 7/17 events, PR-AUC 0.4396, FP 2.38/day vs local-normal_only baseline 3/17, 0.1708, 2.53 (primary 4/17, 0.1639, 5.35); zero-shot again alerts 99.6% minutes. Link 0/4 and routing 0/1 remain; one fresh site only — no promotion, Shanghai next.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
