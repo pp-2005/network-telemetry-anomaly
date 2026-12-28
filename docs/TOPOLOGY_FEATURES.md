@@ -145,5 +145,5 @@ Per-site: Guangzhou 7→7 (PR .370→.423, FP-min 5.79→3.56), Nanjing 2→3
 peer-relative, PR .3132 vs .3124, but FP-min 5.53 vs 4.96 and ROC .714 vs .709).
 It is not a clear improvement over the same-time signed even after adding the lag;
 service remains 0/18 and no untouched site remains for confirmation. Keep as a
-v0.4 lead only; no promotion. Reports: downloads? no — reports/lagged_peer_relative_features_validation.{json,csv};
+v0.4 lead only; no promotion. Reports: reports/lagged_peer_relative_features_validation.{json,csv};
 script scripts/evaluate_lagged_peer_relative.py.
