@@ -288,7 +288,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 22 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation/topology helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md, docs/ONLINE_CALIBRATION.md, docs/TOPOLOGY_FEATURES.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md, docs/ONLINE_CALIBRATION.md, docs/TOPOLOGY_FEATURES.md, docs/DETECTION_GAP_ANALYSIS.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -320,6 +320,7 @@ network-telemetry-anomaly/
 - **Rolling recent-normal (online) calibration is a negative result:** using previous K days of unlabelled Phase 2 scores (K=1/3/7) raises candidate events 35→51/49/44 of 120 but lowers PR-AUC 0.3097→0.224/0.243/0.220 and raises FP minutes 3.65→12.58/10.78/9.96 per day. No promotion.
 
 - **Naive topology neighbour-context features are a negative result:** adding 23 mean-neighbour |z| columns to site-local primary lowered events 35→31/120, PR 0.2859→0.2467 and raised FP-min 5.89→6.73/day; link recall 2→0 and service 1→0. No promotion.
+- **Gap after all 7 sites (120 incidents):** frozen normal_only resource 25/32 but firewall 6-7/28, link 1-2/25, routing 1-2/17, service 0/18. Service-level KPIs, interface-aligned/lagged topology, and routing control-plane event features are the next needs; see [docs/DETECTION_GAP_ANALYSIS.md](docs/DETECTION_GAP_ANALYSIS.md).
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
