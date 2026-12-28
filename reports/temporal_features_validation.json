@@ -1,0 +1,122 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-28T00:40:19.623172+00:00",
+  "protocol": "Per-site normal training from scratch for both rows: same 200-tree IF/EMA5/alpha5e-4 settings/base features; temporal_delta_primary adds 23 ctx_delta_absz__f = per-device absolute one-minute change in clipped robust z for signal f (centres/scales from site Phase1 normal). No topology edges. Phase2 untouched for fitting.",
+  "sites": [
+    "guangzhou",
+    "nanjing",
+    "shenyang",
+    "xian",
+    "wuhan",
+    "beida",
+    "shanghai"
+  ],
+  "base_features": 54,
+  "topology_features": 77,
+  "pooled": {
+    "site_local_primary": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.28591606083128895,
+      "roc_auc": 0.7209955976701135,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 780,
+      "tp_minutes": 427,
+      "fp_minutes": 279,
+      "minute_precision": 0.6048158640226629,
+      "minute_recall": 0.21830265848670757,
+      "normal_hours": 1137.45,
+      "fp_episodes": 168,
+      "false_alarms_per_hour": 0.14769879994725044,
+      "false_alarms_per_day": 3.5447711987340105,
+      "n_events": 120,
+      "events_detected": 35,
+      "event_recall": 0.2916666666666667,
+      "latency_mean_min": 3.424571428571429,
+      "latency_median_min": 2.5,
+      "rca_top1_accuracy_detected": 0.8285714285714286,
+      "rca_top3_accuracy_detected": 0.9142857142857143,
+      "root_device_alert_rate": 0.24166666666666667,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 6,
+          "recall": 0.21428571428571427
+        },
+        "link": {
+          "n": 25,
+          "detected": 2,
+          "recall": 0.08
+        },
+        "resource": {
+          "n": 32,
+          "detected": 24,
+          "recall": 0.75
+        },
+        "routing": {
+          "n": 17,
+          "detected": 2,
+          "recall": 0.11764705882352941
+        },
+        "service": {
+          "n": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        }
+      }
+    },
+    "temporal_delta_primary": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.26536431055122733,
+      "roc_auc": 0.7208972915144656,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 625,
+      "tp_minutes": 366,
+      "fp_minutes": 198,
+      "minute_precision": 0.648936170212766,
+      "minute_recall": 0.18711656441717792,
+      "normal_hours": 1137.45,
+      "fp_episodes": 104,
+      "false_alarms_per_hour": 0.09143259044353598,
+      "false_alarms_per_day": 2.1943821706448636,
+      "n_events": 120,
+      "events_detected": 27,
+      "event_recall": 0.225,
+      "latency_mean_min": 3.2877777777777784,
+      "latency_median_min": 2.85,
+      "rca_top1_accuracy_detected": 0.9259259259259259,
+      "rca_top3_accuracy_detected": 0.9259259259259259,
+      "root_device_alert_rate": 0.20833333333333334,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 5,
+          "recall": 0.17857142857142858
+        },
+        "link": {
+          "n": 25,
+          "detected": 1,
+          "recall": 0.04
+        },
+        "resource": {
+          "n": 32,
+          "detected": 21,
+          "recall": 0.65625
+        },
+        "routing": {
+          "n": 17,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "service": {
+          "n": 18,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    }
+  }
+}

@@ -187,6 +187,10 @@ Rebuilding per-device percentile references from the previous K days of **unlabe
 
 Built a device graph from **intra-site shared networks** in `metadata__links.csv` (core/mid/access; cross-site transit and eBGP excluded). For 23 traffic/error/routing/resource signals, added 23 `ctx_peer_absz_mean__<feature>` columns: mean clipped |robust z| across same-network neighbours (robust centres/scales from each site's Phase 1 normal). Trained per-site 54-feature primary (35/120 events overall, PR 0.2859, 5.89 FP-min/day) vs 77-feature topology primary (31/120, PR 0.2467, 6.73 FP-min/day) with identical per-site normal-training settings. Topology did not improve link (2→0) or service (1→0); site effects were inconsistent (Wuhan PR 0.103→0.218, FP-min 5.35→0.45 with same 3 events; Nanjing +1 routing but worse PR/FP; Xian/Shanghai lost events). No promotion; this naive neighbour-average formulation is rejected. Next topology attempt needs edge/interface-specific and lagged propagation features. Report: [docs/TOPOLOGY_FEATURES.md](docs/TOPOLOGY_FEATURES.md); reports `reports/topology_features_validation.*`; code `src/ntad/topology.py`, `scripts/evaluate_topology_features.py`.
 
+### Temporal-delta context features — negative result (v0.4 addendum)
+
+Adding 23 per-device one-minute absolute delta-z features (`ctx_delta_absz__*`, 77 total) to per-site primary training lowered all-7 events **35→27/120**, PR **0.2859→0.2654**, ROC 0.721→0.684 (FP-min 5.89→4.18). Link 2→1/25, routing 2→0/17, service 1→0/18. Deltas add noise and do not expose the missing link/service/routing events; not promoted. Report: [docs/TEMPORAL_FEATURES.md](docs/TEMPORAL_FEATURES.md); reports `reports/temporal_features_validation.*`; code `scripts/evaluate_temporal_features.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |

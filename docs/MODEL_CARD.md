@@ -148,6 +148,10 @@ Forests stay frozen; each site's per-device percentile reference is rebuilt from
 - Intra-site shared-network neighbour graph; 23 peer-context features = mean clipped |robust z| across neighbours for traffic/error/routing/resource signals (robust stats per site Phase1 normal). Per-site normal training (same settings) base 54 vs topology 77: 7 sites 120 events, 35/120 PR 0.2859 FP-min 5.89/day → 31/120 PR 0.2467 FP-min 6.73/day. Families: link 2→0/25, service 1→0/18, firewall 6→7/28, resource 24→23/32, routing 2→1/17.
 - Site effects inconsistent (Wuhan PR 0.103→0.218 & FP-min 5.35→0.45 with same 3 events but resource-only; Nanjing +1 routing with worse PR/FP; Xian/Shanghai lost events). Naive mean-neighbour context rejected; future topology work needs edge/interface-specific, directional or lagged propagation features. See docs/TOPOLOGY_FEATURES.md, reports/topology_features_validation.*.
 
+### Temporal-delta context features — negative result
+
+- 23 per-device one-minute absolute delta-z features with per-site primary: 35→27/120 events, PR .2859→.2654, ROC .721→.684, FP-min 5.89→4.18; link 2→1/25, routing 2→0/17, service 1→0/18. Not promoted; see docs/TEMPORAL_FEATURES.md, reports/temporal_features_validation.*
+
 ## Known failure modes
 - Link delay/loss and firewall policy/rate-limit faults often show no distinctive host/interface/routing deviation within the selected threshold. NetFlow aggregates only partially address this: pooled link recall is 1/19 either way; the full block raises pooled firewall recall only to 1/9, and the Phase 2 duration-share link gain did not replicate on Phase 3.
 - NetFlow aggregate features can change Isolation Forest ranking in both directions: on Phase 2 the full block lowered events 4/14 -> 3/14 and PR-AUC 0.268 -> 0.206; on Phase 3 it raised events 11/43 -> 13/43 and PR-AUC 0.2985 -> 0.3941 while cutting FP/day 4.23 -> 0.44.

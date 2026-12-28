@@ -72,3 +72,25 @@ def make_peer_context(
 
 def default_links_path(root: Path) -> Path:
     return root / "data" / "reference" / "metadata__links.csv"
+
+
+def make_delta_context(
+    df: pd.DataFrame,
+    centers: pd.DataFrame,
+    scales: pd.DataFrame,
+    features: list[str] = TOPOLOGY_SIGNAL_FEATURES,
+    clip_abs_z: float = 20.0,
+) -> pd.DataFrame:
+    """Per-device absolute one-minute change of clipped robust z (change signal)."""
+    z = np.clip(np.abs(robust_z_scores(df, features, centers, scales)), 0.0, clip_abs_z)
+    ts = sorted(df["timestamp"].unique())
+    devices = sorted(df["device"].unique())
+    base = pd.MultiIndex.from_arrays([df["timestamp"].to_numpy(), df["device"].to_numpy()])
+    out = {}
+    for j, feat in enumerate(features):
+        tmp = pd.DataFrame({"timestamp": df["timestamp"].to_numpy(), "device": df["device"].to_numpy(), "z": z[:, j]})
+        wide = tmp.pivot(index="timestamp", columns="device", values="z").reindex(index=ts, columns=devices)
+        delta = wide.diff().abs().fillna(0.0)
+        series = delta.stack()
+        out[f"ctx_delta_absz__{feat}"] = series.reindex(base).to_numpy(dtype=np.float32)
+    return pd.DataFrame(out, index=df.index)
