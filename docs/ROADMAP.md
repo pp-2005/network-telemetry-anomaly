@@ -34,6 +34,7 @@
 - [ ] Design directional/interface-aligned topology features (BGP peer state deltas, paired interface errors/drops/latency, lagged neighbour propagation) and evaluate against the same per-site folds.
 - [x] Temporal-delta context features (23 one-minute |delta robust z| signals), per-site training: **negative** — 35→27/120 events, PR .2859→.2654, ROC .721→.684, FP-min 5.89→4.18; no link/service/routing gain. See `docs/TEMPORAL_FEATURES.md`, `reports/temporal_features_validation*`.
 - [x] Signed peer-relative topology context (own z − mean neighbour z, 23 signals): modest exploratory positive lead — 35→36/120 events, PR .2859→.3124, FP-min 5.89→4.96/day, firewall 8/28 (Shanghai 7→9) but service 0/18, link 2/25, routing 1/17; no promotion. See `docs/TOPOLOGY_FEATURES.md`, `reports/topology_relative_features_validation*`.
+- [x] Recency-limited Phase 1 normal reference (last 1/3/7 days vs full 14 days): mixed — candidate last7 46/120, PR .3175, FP-min 6.88 vs full 35/120, .3097, 3.65; last1-3 54/120 but FP-min 9.5-10.8, lower PR; primary loses PR. No promotion; see `docs/RECENT_PHASE1_REFERENCE.md`.
 - [ ] Calibrate triage with more events or abstain when evidence is weak.
 
 ## v0.4 — Incident assistant (only after detection is trustworthy)
