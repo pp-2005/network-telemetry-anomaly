@@ -67,3 +67,40 @@ service 1->0 /18.
 
     $env:PYTHONPATH='src'
     python scripts/evaluate_topology_features.py --sites guangzhou,nanjing,shenyang,xian,wuhan,beida,shanghai --prefix topology_features
+
+## Follow-up: signed peer-relative z (second topology formulation)
+
+After the mean |z| context failed, we replaced it with **signed peer-relative z**:
+for each of 23 signals, ctx_peer_rel_z__f = own clipped robust z minus the mean z
+of same-network neighbours (same intra-site shared core/mid/access graph and
+per-site Phase1-normal centres/scales). Per-site normal training from scratch,
+54 base vs 77 peer-relative, 7 sites / 120 incidents (script
+scripts/evaluate_topology_relative.py; reports topology_relative_features_validation.*).
+
+| Scope | Base 54 | Peer-relative 77 |
+|---|---:|---:|
+| Events all 7 | 35/120 | **36/120** |
+| Recall | 29.2% | 30.0% |
+| PR-AUC | 0.2859 | **0.3124** |
+| ROC-AUC | 0.7210 | 0.7088 |
+| FP episodes/day | 3.54 | **2.51** |
+| FP minutes/day | 5.89 | **4.96** |
+| Minute precision | 0.605 | **0.677** |
+| Firewall | 6/28 | **8/28** |
+| Link | 2/25 | 2/25 |
+| Resource | 24/32 | **25/32** |
+| Routing | 2/17 | 1/17 |
+| Service | 1/18 | **0/18** |
+
+Per-site: Guangzhou 7->7, PR .370->.426, FP-min 5.79->2.67; Nanjing 2->2,
+.244->.258, 6.56->5.40; Shenyang 8->8, .348->.327, 10.56->9.53; Xian 5->5,
+.525->.539, 4.41->6.17; Wuhan 3->2, .103->.146, 5.35->2.68;
+Beida 3->3, .243->.209, 3.12->2.82; **Shanghai 7->9, .250->.339, FP-min
+5.36->5.36**, adding firewall 2/4 and link 2/4 but losing its only service
+event.
+
+**Assessment:** a modest exploratory positive overall (PR +0.0265, FP-min
+-0.93/day, +1 event), not a solution: service 0/18 remains, link is still only
+2/25, routing drops 2->1, ROC is slightly lower. No untouched site remains
+for confirmation, so this is a v0.4 lead for future pre-registered validation,
+not promoted. Frozen 54 primary remains default.

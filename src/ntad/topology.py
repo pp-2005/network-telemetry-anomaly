@@ -94,3 +94,33 @@ def make_delta_context(
         series = delta.stack()
         out[f"ctx_delta_absz__{feat}"] = series.reindex(base).to_numpy(dtype=np.float32)
     return pd.DataFrame(out, index=df.index)
+
+
+def make_peer_relative_context(
+    df: pd.DataFrame,
+    centers: pd.DataFrame,
+    scales: pd.DataFrame,
+    neighbor_map: dict[str, list[str]],
+    features: list[str] = TOPOLOGY_SIGNAL_FEATURES,
+    clip_abs_z: float = 20.0,
+) -> pd.DataFrame:
+    """Per-device z minus the mean z of its same-network neighbours (signed contrast)."""
+    z = np.clip(robust_z_scores(df, features, centers, scales), -clip_abs_z, clip_abs_z)
+    devices = sorted(df["device"].unique()); idx = {d: i for i, d in enumerate(devices)}
+    A = np.zeros((len(devices), len(devices)), dtype=np.float32)
+    for d in devices:
+        for n in neighbor_map.get(d, []):
+            if n in idx: A[idx[d], idx[n]] = 1.0
+    rs = A.sum(axis=1, keepdims=True); A = np.divide(A, rs, out=np.zeros_like(A), where=rs > 0)
+    ts = sorted(df["timestamp"].unique())
+    base = pd.MultiIndex.from_arrays([df["timestamp"].to_numpy(), df["device"].to_numpy()])
+    out = {}
+    for j, feat in enumerate(features):
+        tmp = pd.DataFrame({"timestamp": df["timestamp"].to_numpy(), "device": df["device"].to_numpy(), "z": z[:, j]})
+        wide = tmp.pivot(index="timestamp", columns="device", values="z").reindex(index=ts, columns=devices)
+        peer = wide.to_numpy(dtype=np.float32) @ A.T
+        rel = wide.to_numpy(dtype=np.float32) - peer
+        rel_df = pd.DataFrame(rel, index=wide.index, columns=devices)
+        series = rel_df.stack()
+        out[f"ctx_peer_rel_z__{feat}"] = np.clip(series.reindex(base).to_numpy(dtype=np.float32), -clip_abs_z, clip_abs_z)
+    return pd.DataFrame(out, index=df.index)
