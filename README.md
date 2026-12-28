@@ -4,7 +4,7 @@
 
 A research MVP built on the [AIOps 2026 Benchmark](https://github.com/RyanQT7/AIOps-2026-Benchmark) (Chengdu site). It detects network incidents from per-minute host, interface, and routing telemetry, ranks the device most likely responsible, and surfaces the signals that deviated most.
 
-> Status: v0.2 research prototype. The 54-feature primary bundle is unchanged from v0.1 and is validated on two unseen Chengdu phases (14 + 43 incidents) plus four additional unseen sites (60 incidents) in zero-shot validation and per-site local calibration. Local normal-only percentile calibration improves both models; after it the 86-feature NetFlow candidate reaches 24/60 events, firewall 6/15 and 2.53 FP/day vs primary 22/60, 5/15 and 2.65. The candidate is the preferred v0.3 candidate but is not promoted automatically. See [Limitations](#limitations-and-what-i-would-do-next).
+> Status (2026-12-28): v0.2 research prototype. After all seven non-Chengdu sites (120 incidents: four original + Wuhan + Beida + Shanghai), the frozen 54-feature primary with local normal_only calibration is the default: **33/120 events, PR-AUC 0.2715, 4.16 FP-min/day**. The 86-feature NetFlow candidate is the preferred candidate: **35/120, 0.3097, 3.65 FP-min/day** (firewall 7 vs 6/28; link 1/25; service 0/18 both). Pre-registered affine+localcal passed on Beida but failed the FP budget on Shanghai; no promotion. Rolling/budget/label-free calibration, naive topology context, and temporal deltas were negative or mixed (see DETECTION_GAP_ANALYSIS.md). Docker image builds and the API health/model/score smoke tests pass (DEPLOYMENT_VERIFICATION.md). No untouched benchmark site remains.
 
 ![External-phase anomaly score timeline](reports/figures/timeline_external.png)
 
