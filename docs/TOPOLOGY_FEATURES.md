@@ -104,3 +104,13 @@ event.
 2/25, routing drops 2->1, ROC is slightly lower. No untouched site remains
 for confirmation, so this is a v0.4 lead for future pre-registered validation,
 not promoted. Frozen 54 primary remains default.
+
+## Follow-up: lagged peer absolute z (t−1) — negative
+
+Replacing current signed relative context with **neighbours' absolute z at the
+previous minute** (ctx_peer_absz_lag1__<feature>, 23 more columns to 77) gave
+32/120 events, PR .2363, FP-min 7.09/day vs base 35/120, .2859, 5.89; firewall
+7/28, link 1/25, resource 23/32, routing 1/17, service 0/18. It worsened
+overall; lagged propagation is not captured by a simple one-minute neighbour
+mean. Not promoted. Code: scripts/evaluate_lagged_peer.py,
+reports/lagged_peer_features_validation.*.
