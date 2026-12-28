@@ -1,0 +1,215 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-28T20:38:26.221990+00:00",
+  "protocol": "All 7 sites, alpha5e-4. candidate_affine_localcal: frozen candidate + affine alignment + local percentile calibration. topology_signed_lag_primary: per-site trained 54-primary + 23 ctx_peer_relz_lag1 features. ensemble_or: site alert if max of the two alpha-calibrated site percentile scores >=.9995. ensemble_and: min of scores >=.9995 (both must alert).",
+  "pooled": {
+    "candidate_affine_localcal": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.36315386117211007,
+      "roc_auc": 0.7351189178618996,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 939,
+      "tp_minutes": 602,
+      "fp_minutes": 241,
+      "minute_precision": 0.7141162514827996,
+      "minute_recall": 0.30777096114519426,
+      "normal_hours": 1137.45,
+      "fp_episodes": 108,
+      "false_alarms_per_hour": 0.09494922853751812,
+      "false_alarms_per_day": 2.278781484900435,
+      "n_events": 120,
+      "events_detected": 43,
+      "event_recall": 0.35833333333333334,
+      "latency_mean_min": 2.6746511627906973,
+      "latency_median_min": 2.43,
+      "rca_top1_accuracy_detected": 0.813953488372093,
+      "rca_top3_accuracy_detected": 0.8837209302325582,
+      "root_device_alert_rate": 0.3,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 10,
+          "recall": 0.35714285714285715
+        },
+        "link": {
+          "n": 25,
+          "detected": 2,
+          "recall": 0.08
+        },
+        "resource": {
+          "n": 32,
+          "detected": 28,
+          "recall": 0.875
+        },
+        "routing": {
+          "n": 17,
+          "detected": 2,
+          "recall": 0.11764705882352941
+        },
+        "service": {
+          "n": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        }
+      }
+    },
+    "topology_signed_lag_primary": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.31321844421128775,
+      "roc_auc": 0.7139808807674206,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 801,
+      "tp_minutes": 461,
+      "fp_minutes": 262,
+      "minute_precision": 0.6376210235131397,
+      "minute_recall": 0.23568507157464214,
+      "normal_hours": 1137.45,
+      "fp_episodes": 133,
+      "false_alarms_per_hour": 0.11692821662490659,
+      "false_alarms_per_day": 2.806277198997758,
+      "n_events": 120,
+      "events_detected": 36,
+      "event_recall": 0.3,
+      "latency_mean_min": 3.1433333333333335,
+      "latency_median_min": 2.45,
+      "rca_top1_accuracy_detected": 0.8611111111111112,
+      "rca_top3_accuracy_detected": 0.9444444444444444,
+      "root_device_alert_rate": 0.25833333333333336,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 8,
+          "recall": 0.2857142857142857
+        },
+        "link": {
+          "n": 25,
+          "detected": 2,
+          "recall": 0.08
+        },
+        "resource": {
+          "n": 32,
+          "detected": 23,
+          "recall": 0.71875
+        },
+        "routing": {
+          "n": 17,
+          "detected": 3,
+          "recall": 0.17647058823529413
+        },
+        "service": {
+          "n": 18,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "ensemble_or": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.3660655044431997,
+      "roc_auc": 0.7272440651713103,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 1171,
+      "tp_minutes": 641,
+      "fp_minutes": 426,
+      "minute_precision": 0.6007497656982193,
+      "minute_recall": 0.3277096114519427,
+      "normal_hours": 1137.45,
+      "fp_episodes": 214,
+      "false_alarms_per_hour": 0.1881401380280452,
+      "false_alarms_per_day": 4.5153633126730846,
+      "n_events": 120,
+      "events_detected": 47,
+      "event_recall": 0.39166666666666666,
+      "latency_mean_min": 2.7651063829787237,
+      "latency_median_min": 2.33,
+      "rca_top1_accuracy_detected": 0.0,
+      "rca_top3_accuracy_detected": 0.0,
+      "root_device_alert_rate": 0.0,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 11,
+          "recall": 0.39285714285714285
+        },
+        "link": {
+          "n": 25,
+          "detected": 3,
+          "recall": 0.12
+        },
+        "resource": {
+          "n": 32,
+          "detected": 28,
+          "recall": 0.875
+        },
+        "routing": {
+          "n": 17,
+          "detected": 4,
+          "recall": 0.23529411764705882
+        },
+        "service": {
+          "n": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        }
+      }
+    },
+    "ensemble_and": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.33649818042166124,
+      "roc_auc": 0.7339512373001676,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 569,
+      "tp_minutes": 422,
+      "fp_minutes": 77,
+      "minute_precision": 0.845691382765531,
+      "minute_recall": 0.21574642126789367,
+      "normal_hours": 1137.45,
+      "fp_episodes": 24,
+      "false_alarms_per_hour": 0.021099828563892916,
+      "false_alarms_per_day": 0.50639588553343,
+      "n_events": 120,
+      "events_detected": 32,
+      "event_recall": 0.26666666666666666,
+      "latency_mean_min": 3.0690625000000002,
+      "latency_median_min": 2.565,
+      "rca_top1_accuracy_detected": 0.0,
+      "rca_top3_accuracy_detected": 0.0,
+      "root_device_alert_rate": 0.0,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 7,
+          "recall": 0.25
+        },
+        "link": {
+          "n": 25,
+          "detected": 1,
+          "recall": 0.04
+        },
+        "resource": {
+          "n": 32,
+          "detected": 23,
+          "recall": 0.71875
+        },
+        "routing": {
+          "n": 17,
+          "detected": 1,
+          "recall": 0.058823529411764705
+        },
+        "service": {
+          "n": 18,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    }
+  }
+}
