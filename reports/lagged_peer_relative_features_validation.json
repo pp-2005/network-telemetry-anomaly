@@ -1,0 +1,122 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-28T20:18:07.559296+00:00",
+  "protocol": "Per-site normal training from scratch for both rows: base 54 primary vs lagged_peer_primary = 54 + 23 ctx_peer_rel_z__f features, where each is own clipped robust z minus the mean z of same-network neighbours (intra-site shared core/mid/access edges; transit/eBGP excluded). Robust stats fitted on site Phase1 normal. Phase2 untouched for fitting.",
+  "sites": [
+    "guangzhou",
+    "nanjing",
+    "shenyang",
+    "xian",
+    "wuhan",
+    "beida",
+    "shanghai"
+  ],
+  "base_features": 54,
+  "topology_relative_features": 77,
+  "pooled": {
+    "site_local_primary": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.28591606083128895,
+      "roc_auc": 0.7209955976701135,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 780,
+      "tp_minutes": 427,
+      "fp_minutes": 279,
+      "minute_precision": 0.6048158640226629,
+      "minute_recall": 0.21830265848670757,
+      "normal_hours": 1137.45,
+      "fp_episodes": 168,
+      "false_alarms_per_hour": 0.14769879994725044,
+      "false_alarms_per_day": 3.5447711987340105,
+      "n_events": 120,
+      "events_detected": 35,
+      "event_recall": 0.2916666666666667,
+      "latency_mean_min": 3.424571428571429,
+      "latency_median_min": 2.5,
+      "rca_top1_accuracy_detected": 0.8285714285714286,
+      "rca_top3_accuracy_detected": 0.9142857142857143,
+      "root_device_alert_rate": 0.24166666666666667,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 6,
+          "recall": 0.21428571428571427
+        },
+        "link": {
+          "n": 25,
+          "detected": 2,
+          "recall": 0.08
+        },
+        "resource": {
+          "n": 32,
+          "detected": 24,
+          "recall": 0.75
+        },
+        "routing": {
+          "n": 17,
+          "detected": 2,
+          "recall": 0.11764705882352941
+        },
+        "service": {
+          "n": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        }
+      }
+    },
+    "signed_lagged_peer_relative_primary": {
+      "n_minutes": 70560,
+      "n_valid_minutes": 70203,
+      "n_positive_minutes": 1956,
+      "pr_auc": 0.31321844421128775,
+      "roc_auc": 0.7139808807674206,
+      "positive_rate": 0.027862057177043716,
+      "alert_minutes": 801,
+      "tp_minutes": 461,
+      "fp_minutes": 262,
+      "minute_precision": 0.6376210235131397,
+      "minute_recall": 0.23568507157464214,
+      "normal_hours": 1137.45,
+      "fp_episodes": 133,
+      "false_alarms_per_hour": 0.11692821662490659,
+      "false_alarms_per_day": 2.806277198997758,
+      "n_events": 120,
+      "events_detected": 36,
+      "event_recall": 0.3,
+      "latency_mean_min": 3.1433333333333335,
+      "latency_median_min": 2.45,
+      "rca_top1_accuracy_detected": 0.8611111111111112,
+      "rca_top3_accuracy_detected": 0.9444444444444444,
+      "root_device_alert_rate": 0.25833333333333336,
+      "per_major": {
+        "firewall": {
+          "n": 28,
+          "detected": 8,
+          "recall": 0.2857142857142857
+        },
+        "link": {
+          "n": 25,
+          "detected": 2,
+          "recall": 0.08
+        },
+        "resource": {
+          "n": 32,
+          "detected": 23,
+          "recall": 0.71875
+        },
+        "routing": {
+          "n": 17,
+          "detected": 3,
+          "recall": 0.17647058823529413
+        },
+        "service": {
+          "n": 18,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    }
+  }
+}

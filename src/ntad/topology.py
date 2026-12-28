@@ -154,3 +154,25 @@ def make_lagged_peer_absz(
         s = pd.DataFrame(lagged, index=wide.index, columns=devices).stack()
         out[f"ctx_peer_absz_lag{lag}__{feat}"] = s.reindex(base).to_numpy(dtype=np.float32)
     return pd.DataFrame(out, index=df.index)
+
+
+def make_lagged_peer_relative(df: pd.DataFrame, centers: pd.DataFrame, scales: pd.DataFrame, neighbor_map: dict[str, list[str]], lag: int = 1, features: list[str] = TOPOLOGY_SIGNAL_FEATURES, clip_abs_z: float = 20.0) -> pd.DataFrame:
+    """own clipped robust z minus the mean neighbour z at t-lag."""
+    z = np.clip(robust_z_scores(df, features, centers, scales), -clip_abs_z, clip_abs_z)
+    devices = sorted(df["device"].unique()); idx = {d: i for i, d in enumerate(devices)}
+    A = np.zeros((len(devices), len(devices)), dtype=np.float32)
+    for d in devices:
+        for n in neighbor_map.get(d, []):
+            if n in idx: A[idx[d], idx[n]] = 1.0
+    rs = A.sum(axis=1, keepdims=True); A = np.divide(A, rs, out=np.zeros_like(A), where=rs > 0)
+    ts = sorted(df["timestamp"].unique())
+    base = pd.MultiIndex.from_arrays([df["timestamp"].to_numpy(), df["device"].to_numpy()])
+    out = {}
+    for j, feat in enumerate(features):
+        tmp = pd.DataFrame({"timestamp": df["timestamp"].to_numpy(), "device": df["device"].to_numpy(), "z": z[:, j]})
+        wide = tmp.pivot(index="timestamp", columns="device", values="z").reindex(index=ts, columns=devices)
+        peer_lag = wide.shift(lag).fillna(0.0).to_numpy(dtype=np.float32) @ A.T
+        rel = wide.to_numpy(dtype=np.float32) - peer_lag
+        s = pd.DataFrame(np.clip(rel, -clip_abs_z, clip_abs_z), index=wide.index, columns=devices).stack()
+        out[f"ctx_peer_relz_lag{lag}__{feat}"] = s.reindex(base).to_numpy(dtype=np.float32)
+    return pd.DataFrame(out, index=df.index)

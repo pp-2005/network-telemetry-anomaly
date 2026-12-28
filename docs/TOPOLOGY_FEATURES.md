@@ -114,3 +114,36 @@ previous minute** (ctx_peer_absz_lag1__<feature>, 23 more columns to 77) gave
 overall; lagged propagation is not captured by a simple one-minute neighbour
 mean. Not promoted. Code: scripts/evaluate_lagged_peer.py,
 reports/lagged_peer_features_validation.*.
+
+## Follow-up: lagged signed peer-relative z (t−1)
+
+After lagged absolute z failed, tested lagged **signed** peer-relative context:
+ctx_peer_relz_lag1__<feature> = own clipped robust z at t minus the mean
+clipped z of same-network neighbours at t−1. Same per-site normal training
+(54 vs 77 features), 7 sites / 120 events.
+
+| Scope | Base 54 | Lagged signed peer-relative 77 |
+|---|---:|---:|
+| Events | 35/120 | **36/120** |
+| PR-AUC | 0.2859 | **0.3132** |
+| ROC-AUC | **0.7210** | 0.7140 |
+| FP episodes/day | 3.54 | **2.81** |
+| FP minutes/day | 5.89 | **5.53** |
+| Minute precision | 0.605 | **0.638** |
+| Firewall | 6/28 | **8/28** |
+| Link | 2/25 | 2/25 |
+| Resource | **24/32** | 23/32 |
+| Routing | 2/17 | **3/17** |
+| Service | **1/18** | 0/18 |
+
+Per-site: Guangzhou 7→7 (PR .370→.423, FP-min 5.79→3.56), Nanjing 2→3
+(.244→.264, 6.56→4.96), Shenyang 8→8 (.348→.358, 10.56→10.41), Xian 5→5
+(.525→.538, 4.41→6.32), Wuhan 3→2 (.103→.153, 5.35→3.42), Beida 3→3
+(.243→.215, 3.12→4.31), Shanghai 7→8 (.250→.311, 5.36→5.66).
+
+**Verdict:** a modest exploratory positive (same +1 event as same-time signed
+peer-relative, PR .3132 vs .3124, but FP-min 5.53 vs 4.96 and ROC .714 vs .709).
+It is not a clear improvement over the same-time signed even after adding the lag;
+service remains 0/18 and no untouched site remains for confirmation. Keep as a
+v0.4 lead only; no promotion. Reports: downloads? no — reports/lagged_peer_relative_features_validation.{json,csv};
+script scripts/evaluate_lagged_peer_relative.py.
