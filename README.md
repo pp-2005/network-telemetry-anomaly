@@ -179,6 +179,10 @@ Because fixed alpha=5e-4 gave site-level FP 0.45-5.54/day, we chose thresholds p
 
 At the 5/day budget (pooled): candidate **baseline normal_only 35/120 events, PR 0.3097, FP minutes 3.57/day**; **affine+localcal 52/120, PR 0.4273, FP minutes 6.06/day**, episode FP/day 2.19 vs 1.90; quantile+localcal 50/120, PR 0.3979, 5.97 min/day. Primary baseline 33/120, 0.2715, 4.22; primary affine 44/120, 0.3386, 7.26. At 15/day: candidate affine 55/120 (PR 0.4273) but 18.78 actual FP minutes/day vs baseline 45/120, 0.3097, 11.06. **The Phase 1 budget is not guaranteed on Phase 2**: Shanghai affine at a 5/day target still has 11/23 events with **13.55** alert-minutes/day (2.8x expected), so it does not rescue the pre-registered failure; Beida affine remains within budget (7/17, 2.97/day vs baseline 3/17, 3.71). No promotion; budget calibration is a better diagnostic, not a solution to temporal drift. Full numbers: [docs/BUDGETED_CALIBRATION.md](docs/BUDGETED_CALIBRATION.md); reports `reports/budgeted_calibration_validation.*`; script `scripts/evaluate_budgeted_calibration.py`.
 
+### Rolling recent-normal (online) calibration — negative result (v0.4 addendum)
+
+Rebuilding per-device percentile references from the previous K days of **unlabelled** Phase 2 scores (rolling 1/3/7 days; day 0 from the last K days of Phase 1 normal_only) does not work. Over all 7 sites (120 incidents), candidate static Phase 1 normal_only is **35/120, PR 0.3097, 3.65 FP-min/day**; rolling 1 day gives **51/120 but PR 0.2239 and 12.58 FP-min/day**, rolling 3 days 49/120, 0.2426, 10.78, rolling 7 days 44/120, 0.2199, 9.96. Primary follows the same pattern (33/120 → 45/42/38, PR 0.2715 → 0.196/0.215/0.193, FP-min 4.16 → 12.51/10.53/9.75). At Wuhan candidate recall rises 2→7-8/20 but FP-min jumps 0.30→13-15/day and PR drops; Beida stays 3/17 with higher FP; Shanghai reaches 11/23 but PR falls to ~0.19 and FP-min 18-25/day. Recent unlabelled windows are contaminated by incidents and adapt to the drift, so this does not fix calibration. No promotion. Full report: [docs/ONLINE_CALIBRATION.md](docs/ONLINE_CALIBRATION.md); reports `reports/online_calibration_validation.*`; script `scripts/evaluate_online_calibration.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -280,7 +284,7 @@ network-telemetry-anomaly/
 │   └── labels.py              # ground-truth event loader
 ├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md, docs/ONLINE_CALIBRATION.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -308,6 +312,8 @@ network-telemetry-anomaly/
 - **Shanghai confirmatory check did NOT pass the pre-registered rule:** affine+localcal candidate 11/23 events (vs 6/23 baseline), PR 0.4038 (vs 0.2740) but FP 2.08 vs 0.60/day (+1.48 > allowed +1.0); primary 9/23, 0.3932, 1.64. Zero-shot again alerts 98.5-98.9% of minutes. Secondary quantile+localcal candidate 11/23, PR 0.4585, FP 1.34/day is exploratory only. Fresh-site evidence mixed; no untouched site left; no promotion.
 
 - **Budgeted threshold calibration does not guarantee the budget out-of-time:** targeting 5 alert-min/day from Phase 1 normal, candidate affine+localcal gets 52/120 events (PR 0.4273) vs baseline 35/120 (0.3097), but actual Phase 2 false-alarm minutes are 6.06/day vs 3.57 and Shanghai affine is 13.55/day (2.8x expected, 11/23 events vs baseline 6/23). At 15/day target candidate affine 55/120 but 18.78 actual. No promotion.
+
+- **Rolling recent-normal (online) calibration is a negative result:** using previous K days of unlabelled Phase 2 scores (K=1/3/7) raises candidate events 35→51/49/44 of 120 but lowers PR-AUC 0.3097→0.224/0.243/0.220 and raises FP minutes 3.65→12.58/10.78/9.96 per day. No promotion.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
