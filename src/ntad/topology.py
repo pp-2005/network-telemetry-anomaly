@@ -1,0 +1,74 @@
+"""Topology-aware neighbor-context features built from benchmark link metadata.
+
+Edges used: devices attached to the same intra-site shared network
+(core/mid/access). Cross-region transit and eBGP adjacencies are excluded for
+this first experiment because they connect devices across sites.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .detectors import fit_robust_stats, robust_z_scores
+
+# Signals whose neighbour-anomaly propagation is summed as context.
+TOPOLOGY_SIGNAL_FEATURES = [
+    "total_bytes_rate", "traffic_asymmetry", "total_packet_rate", "drop_ratio",
+    "max_iface_drop_rate", "max_iface_error_rate", "rx_error_rate", "tx_error_rate",
+    "bgp_peers_up", "bgp_prefix_received_sum", "bgp_prefix_sent_sum", "route_count_sum",
+    "default_route_entries", "ospf_full_neighbors", "ospf_nonfull_neighbors",
+    "route_changes_per_min", "default_route_changes_per_min", "carrier_changes_per_min",
+    "cpu_usage", "memory_available_ratio", "disk_io_util", "load1", "load5",
+]
+
+
+def site_neighbor_map(site: str, links: pd.DataFrame) -> dict[str, list[str]]:
+    """Role->neighbour roles sharing an intra-site core/mid/access network."""
+    pref = site + "-"
+    src = links[links["source_node_id"].astype(str).str.startswith(pref)]
+    net = src[(src["target_kind"] == "network") & src["target_node_id"].astype(str).str.startswith(pref)]
+    nbrs: dict[str, set[str]] = {}
+    for _, grp in net.groupby("target_node_id"):
+        devs = sorted({d.replace(pref, "chengdu-", 1) for d in grp["source_node_id"].astype(str).unique()})
+        for d in devs:
+            nbrs.setdefault(d, set()).update(x for x in devs if x != d)
+    return {k: sorted(v) for k, v in nbrs.items()}
+
+
+def make_peer_context(
+    df: pd.DataFrame,
+    centers: pd.DataFrame,
+    scales: pd.DataFrame,
+    neighbor_map: dict[str, list[str]],
+    features: list[str] = TOPOLOGY_SIGNAL_FEATURES,
+    clip_abs_z: float = 20.0,
+) -> pd.DataFrame:
+    """For each selected feature add mean |robust z| across each device's neighbours."""
+    z = np.abs(robust_z_scores(df, features, centers, scales))
+    z = np.clip(z, 0.0, clip_abs_z)
+    devices = sorted(df["device"].unique())
+    idx = {d: i for i, d in enumerate(devices)}
+    A = np.zeros((len(devices), len(devices)), dtype=np.float32)
+    for d in devices:
+        for n in neighbor_map.get(d, []):
+            if n in idx:
+                A[idx[d], idx[n]] = 1.0
+    rs = A.sum(axis=1, keepdims=True)
+    A = np.divide(A, rs, out=np.zeros_like(A), where=rs > 0)
+    ts = sorted(df["timestamp"].unique())
+    base = pd.MultiIndex.from_arrays([df["timestamp"].to_numpy(), df["device"].to_numpy()])
+    out = {}
+    for j, feat in enumerate(features):
+        tmp = pd.DataFrame({"timestamp": df["timestamp"].to_numpy(), "device": df["device"].to_numpy(), "z": z[:, j]})
+        wide = tmp.pivot(index="timestamp", columns="device", values="z").reindex(index=ts, columns=devices)
+        peer = wide.to_numpy(dtype=np.float32) @ A.T
+        peer_df = pd.DataFrame(peer, index=wide.index, columns=devices)
+        series = peer_df.stack()
+        out[f"ctx_peer_absz_mean__{feat}"] = series.reindex(base).to_numpy(dtype=np.float32)
+    return pd.DataFrame(out, index=df.index)
+
+
+def default_links_path(root: Path) -> Path:
+    return root / "data" / "reference" / "metadata__links.csv"

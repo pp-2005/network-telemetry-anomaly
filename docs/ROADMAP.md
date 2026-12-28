@@ -29,8 +29,9 @@
 - [x] Rolling recent-normal / online calibration (K=1,3,7 days of unlabelled Phase 2 score history; day 0 from last K days Phase 1 normal_only): **negative** — candidate all7 events 35 static -> 51/49/44 but PR-AUC 0.3097 -> 0.2239/0.2426/0.2199 and FP-min/day 3.65 -> 12.58/10.78/9.96; primary same direction. Recent windows contaminated/chase drift; no promotion. See `docs/ONLINE_CALIBRATION.md`, `reports/online_calibration_validation*`.
 - [ ] No untouched benchmark site remains. Pre-register a different validation design (e.g. site-level leave-one-out with budgeted threshold selection) before choosing affine+localcal vs quantile+localcal; diagnose Nanjing further; improve link/service/routing detection.
 - [ ] Contamination-robust calibration without calibration-period labels remains open; pure label-free all-Phase-1 over-corrected to 11-13/60 recall.
-- [ ] Add topology-aware features (neighbor deviations, propagation patterns) and compare against per-device models.
+- [x] Topology-aware neighbour-context features (24 intra-site shared-network neighbours from metadata links; 23 mean-neighbour |robust z| features): **negative** — per-site trained primary 54 -> 77 lowered all-7 events 35 -> 31/120, PR .2859 -> .2467, raised FP-min 5.89 -> 6.73/day; link 2 -> 0, service 1 -> 0. Site effects inconsistent (Wuhan PR .103 -> .218, FP-min 5.35 -> .45, same 3 events). Naive mean-neighbour context rejected; next try edge/interface-specific or lagged propagation features. See `docs/TOPOLOGY_FEATURES.md`, `reports/topology_features_validation*`.
 - [ ] Evaluate root-cause ranking with top-1/top-3 over all incidents, not only detected ones.
+- [ ] Design directional/interface-aligned topology features (BGP peer state deltas, paired interface errors/drops/latency, lagged neighbour propagation) and evaluate against the same per-site folds.
 - [ ] Calibrate triage with more events or abstain when evidence is weak.
 
 ## v0.4 — Incident assistant (only after detection is trustworthy)

@@ -183,6 +183,10 @@ At the 5/day budget (pooled): candidate **baseline normal_only 35/120 events, PR
 
 Rebuilding per-device percentile references from the previous K days of **unlabelled** Phase 2 scores (rolling 1/3/7 days; day 0 from the last K days of Phase 1 normal_only) does not work. Over all 7 sites (120 incidents), candidate static Phase 1 normal_only is **35/120, PR 0.3097, 3.65 FP-min/day**; rolling 1 day gives **51/120 but PR 0.2239 and 12.58 FP-min/day**, rolling 3 days 49/120, 0.2426, 10.78, rolling 7 days 44/120, 0.2199, 9.96. Primary follows the same pattern (33/120 → 45/42/38, PR 0.2715 → 0.196/0.215/0.193, FP-min 4.16 → 12.51/10.53/9.75). At Wuhan candidate recall rises 2→7-8/20 but FP-min jumps 0.30→13-15/day and PR drops; Beida stays 3/17 with higher FP; Shanghai reaches 11/23 but PR falls to ~0.19 and FP-min 18-25/day. Recent unlabelled windows are contaminated by incidents and adapt to the drift, so this does not fix calibration. No promotion. Full report: [docs/ONLINE_CALIBRATION.md](docs/ONLINE_CALIBRATION.md); reports `reports/online_calibration_validation.*`; script `scripts/evaluate_online_calibration.py`.
 
+### Topology-aware neighbour-context features — negative result (v0.4 addendum)
+
+Built a device graph from **intra-site shared networks** in `metadata__links.csv` (core/mid/access; cross-site transit and eBGP excluded). For 23 traffic/error/routing/resource signals, added 23 `ctx_peer_absz_mean__<feature>` columns: mean clipped |robust z| across same-network neighbours (robust centres/scales from each site's Phase 1 normal). Trained per-site 54-feature primary (35/120 events overall, PR 0.2859, 5.89 FP-min/day) vs 77-feature topology primary (31/120, PR 0.2467, 6.73 FP-min/day) with identical per-site normal-training settings. Topology did not improve link (2→0) or service (1→0); site effects were inconsistent (Wuhan PR 0.103→0.218, FP-min 5.35→0.45 with same 3 events; Nanjing +1 routing but worse PR/FP; Xian/Shanghai lost events). No promotion; this naive neighbour-average formulation is rejected. Next topology attempt needs edge/interface-specific and lagged propagation features. Report: [docs/TOPOLOGY_FEATURES.md](docs/TOPOLOGY_FEATURES.md); reports `reports/topology_features_validation.*`; code `src/ntad/topology.py`, `scripts/evaluate_topology_features.py`.
+
 ![Model comparison](reports/figures/model_comparison.png)
 
 | Model | Split | PR-AUC | Events detected | False alarms / day | Mean latency (min) |
@@ -282,9 +286,9 @@ network-telemetry-anomaly/
 │   ├── api.py                 # FastAPI scoring service
 │   ├── dashboard.py + static/ # zero-JS-dependency dashboard served by FastAPI
 │   └── labels.py              # ground-truth event loader
-├── tests/                     # 20 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation helpers)
+├── tests/                     # 22 unittest cases (features, detectors, metrics, API, NetFlow, multi-site/calibration/uncertainty/adaptation/topology helpers)
 ├── reports/                   # metrics.json, ablation CSVs, phase3_holdout.json, multisite_validation*, calibrated_multisite_validation*, operating_curve*, wuhan_*, figures
-├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md, docs/ONLINE_CALIBRATION.md
+├── docs/MODEL_CARD.md, docs/ROADMAP.md, docs/NETFLOW_ABLATION.md, docs/PHASE3_VALIDATION.md, docs/MULTISITE_VALIDATION.md, docs/LOCAL_CALIBRATION.md, docs/OPERATING_CURVE.md, docs/WUHAN_VALIDATION.md, docs/SITE_LOCAL_TRAINING.md, docs/WUHAN_DOMAIN_SHIFT.md, docs/PREREGISTRATION_BEIDA.md, docs/BEIDA_VALIDATION.md, docs/PREREGISTRATION_SHANGHAI.md, docs/SHANGHAI_VALIDATION.md, docs/BUDGETED_CALIBRATION.md, docs/ONLINE_CALIBRATION.md, docs/TOPOLOGY_FEATURES.md
 └── Dockerfile, docker-compose.yml, Makefile, .github/workflows/ci.yml
 ```
 
@@ -314,6 +318,8 @@ network-telemetry-anomaly/
 - **Budgeted threshold calibration does not guarantee the budget out-of-time:** targeting 5 alert-min/day from Phase 1 normal, candidate affine+localcal gets 52/120 events (PR 0.4273) vs baseline 35/120 (0.3097), but actual Phase 2 false-alarm minutes are 6.06/day vs 3.57 and Shanghai affine is 13.55/day (2.8x expected, 11/23 events vs baseline 6/23). At 15/day target candidate affine 55/120 but 18.78 actual. No promotion.
 
 - **Rolling recent-normal (online) calibration is a negative result:** using previous K days of unlabelled Phase 2 scores (K=1/3/7) raises candidate events 35→51/49/44 of 120 but lowers PR-AUC 0.3097→0.224/0.243/0.220 and raises FP minutes 3.65→12.58/10.78/9.96 per day. No promotion.
+
+- **Naive topology neighbour-context features are a negative result:** adding 23 mean-neighbour |z| columns to site-local primary lowered events 35→31/120, PR 0.2859→0.2467 and raised FP-min 5.89→6.73/day; link recall 2→0 and service 1→0. No promotion.
 - The triage classifier is too small-sample and resource-biased. Future work: event-level features across topology neighbors, cost-sensitive calibration, and a separate abstain option.
 - An optional next phase is an incident-summary assistant (RAG/LLM over alerts, top signals, and topology) with grounded citations and faithfulness evaluation — but only after detection is trustworthy.
 
