@@ -1,0 +1,789 @@
+{
+  "version": "0.2.0",
+  "generated_at": "2026-12-28T01:09:04.189037+00:00",
+  "protocol": "ExtraTrees triage (same _new_classifier settings) trained on other 6 sites' Phase2 event deviation matrices (max |robust z| over 54 features, Chengdu-trained robust centers) and tested on held-out site; 7-site leave-one-site-out, 120 incidents. No detection filtering; abstention = max predicted probability below threshold.",
+  "n_events": 120,
+  "loso_accuracy": 0.4583333333333333,
+  "loso_macro_f1": 0.40178253119429586,
+  "per_class_recall": {
+    "firewall": 0.10714285714285714,
+    "link": 0.04,
+    "resource": 0.75,
+    "routing": 0.7058823529411765,
+    "service": 0.8333333333333334
+  },
+  "majority_from_train_accuracy": 0.26666666666666666,
+  "abstention": [
+    {
+      "threshold": 0.0,
+      "coverage": 1.0,
+      "n_covered": 120,
+      "accuracy_covered": 0.4583333333333333,
+      "macro_f1_covered": 0.40178253119429586
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.725,
+      "n_covered": 87,
+      "accuracy_covered": 0.4827586206896552,
+      "macro_f1_covered": 0.40031588987878014
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.5833333333333334,
+      "n_covered": 70,
+      "accuracy_covered": 0.45714285714285713,
+      "macro_f1_covered": 0.3899183640196112
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.35833333333333334,
+      "n_covered": 43,
+      "accuracy_covered": 0.4418604651162791,
+      "macro_f1_covered": 0.33714285714285713
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.10833333333333334,
+      "n_covered": 13,
+      "accuracy_covered": 0.6153846153846154,
+      "macro_f1_covered": 0.3230769230769231
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.05,
+      "n_covered": 6,
+      "accuracy_covered": 0.3333333333333333,
+      "macro_f1_covered": 0.1
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.0,
+      "n_covered": 0,
+      "accuracy_covered": null,
+      "macro_f1_covered": null
+    }
+  ],
+  "predictions": [
+    {
+      "site": "guangzhou",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.6079273391817019
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.4186802581235558
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.47277017015716516
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.681126616649048
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "link",
+      "confidence": 0.4417469604410788
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.5171947345958153
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.7309976308499819
+    },
+    {
+      "site": "guangzhou",
+      "true": "link",
+      "pred": "link",
+      "confidence": 0.5306985782904927
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.4402950893715319
+    },
+    {
+      "site": "guangzhou",
+      "true": "firewall",
+      "pred": "link",
+      "confidence": 0.513408354032336
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.35113244689789314
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "link",
+      "confidence": 0.39054481117663037
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "firewall",
+      "confidence": 0.4803083453622135
+    },
+    {
+      "site": "guangzhou",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.4445217065372076
+    },
+    {
+      "site": "guangzhou",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.40613500220228504
+    },
+    {
+      "site": "guangzhou",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.5139314914472007
+    },
+    {
+      "site": "guangzhou",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.45954037835790223
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5305946272899015
+    },
+    {
+      "site": "guangzhou",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.49225170760621695
+    },
+    {
+      "site": "nanjing",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.36291462189135343
+    },
+    {
+      "site": "nanjing",
+      "true": "routing",
+      "pred": "firewall",
+      "confidence": 0.29869425480766176
+    },
+    {
+      "site": "nanjing",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.39492712075892844
+    },
+    {
+      "site": "nanjing",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.6283700524746674
+    },
+    {
+      "site": "nanjing",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.6502343187031245
+    },
+    {
+      "site": "nanjing",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.5684505401603464
+    },
+    {
+      "site": "nanjing",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.47668423784244845
+    },
+    {
+      "site": "nanjing",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5683067806500398
+    },
+    {
+      "site": "nanjing",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.6590735344477393
+    },
+    {
+      "site": "nanjing",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.6716619502660379
+    },
+    {
+      "site": "nanjing",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.5996709817641429
+    },
+    {
+      "site": "shenyang",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5706058457615069
+    },
+    {
+      "site": "shenyang",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.4180209523405902
+    },
+    {
+      "site": "shenyang",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.5414854948448745
+    },
+    {
+      "site": "shenyang",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.4854633246725522
+    },
+    {
+      "site": "shenyang",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.5435206000346028
+    },
+    {
+      "site": "shenyang",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.5222954668846449
+    },
+    {
+      "site": "shenyang",
+      "true": "firewall",
+      "pred": "firewall",
+      "confidence": 0.5092482453924159
+    },
+    {
+      "site": "shenyang",
+      "true": "firewall",
+      "pred": "firewall",
+      "confidence": 0.5683660755515676
+    },
+    {
+      "site": "shenyang",
+      "true": "firewall",
+      "pred": "firewall",
+      "confidence": 0.5061310065967947
+    },
+    {
+      "site": "shenyang",
+      "true": "routing",
+      "pred": "firewall",
+      "confidence": 0.45423462201188836
+    },
+    {
+      "site": "shenyang",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.6034125042724553
+    },
+    {
+      "site": "shenyang",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.6655810052278391
+    },
+    {
+      "site": "shenyang",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.725726572065734
+    },
+    {
+      "site": "shenyang",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.653524520772386
+    },
+    {
+      "site": "shenyang",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.540372253067808
+    },
+    {
+      "site": "shenyang",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.5418729097161201
+    },
+    {
+      "site": "xian",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.8288561064467334
+    },
+    {
+      "site": "xian",
+      "true": "resource",
+      "pred": "routing",
+      "confidence": 0.6241899445233203
+    },
+    {
+      "site": "xian",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.7415208459210114
+    },
+    {
+      "site": "xian",
+      "true": "resource",
+      "pred": "routing",
+      "confidence": 0.6161686580875003
+    },
+    {
+      "site": "xian",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.6747675748280182
+    },
+    {
+      "site": "xian",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.8461509509167984
+    },
+    {
+      "site": "xian",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.8659063479221147
+    },
+    {
+      "site": "xian",
+      "true": "resource",
+      "pred": "routing",
+      "confidence": 0.6926953151913839
+    },
+    {
+      "site": "xian",
+      "true": "firewall",
+      "pred": "routing",
+      "confidence": 0.6866333265192631
+    },
+    {
+      "site": "xian",
+      "true": "resource",
+      "pred": "routing",
+      "confidence": 0.6643903088220452
+    },
+    {
+      "site": "xian",
+      "true": "link",
+      "pred": "routing",
+      "confidence": 0.8445828203471193
+    },
+    {
+      "site": "xian",
+      "true": "resource",
+      "pred": "routing",
+      "confidence": 0.669464324985575
+    },
+    {
+      "site": "xian",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.8612128149623537
+    },
+    {
+      "site": "xian",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.8205234076122064
+    },
+    {
+      "site": "wuhan",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.6500115022306541
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.5722371912806183
+    },
+    {
+      "site": "wuhan",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.7198543377268558
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.5485304230065382
+    },
+    {
+      "site": "wuhan",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5134462746056392
+    },
+    {
+      "site": "wuhan",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.6323295811230895
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.5812636886034692
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.3997134573089234
+    },
+    {
+      "site": "wuhan",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.39950995602314654
+    },
+    {
+      "site": "wuhan",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.6272755542590633
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.6636253569150748
+    },
+    {
+      "site": "wuhan",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.6459684589850824
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.6573653046620666
+    },
+    {
+      "site": "wuhan",
+      "true": "routing",
+      "pred": "service",
+      "confidence": 0.6546035100748623
+    },
+    {
+      "site": "wuhan",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.649456351099267
+    },
+    {
+      "site": "wuhan",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.49533363053863516
+    },
+    {
+      "site": "wuhan",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.6799461045489243
+    },
+    {
+      "site": "wuhan",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.5650687367768085
+    },
+    {
+      "site": "wuhan",
+      "true": "firewall",
+      "pred": "link",
+      "confidence": 0.39030118426587185
+    },
+    {
+      "site": "wuhan",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.6621816349261713
+    },
+    {
+      "site": "beida",
+      "true": "link",
+      "pred": "resource",
+      "confidence": 0.6067540782548005
+    },
+    {
+      "site": "beida",
+      "true": "link",
+      "pred": "resource",
+      "confidence": 0.271264824379458
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.274529567564417
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.26406703939281573
+    },
+    {
+      "site": "beida",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.7602139807494066
+    },
+    {
+      "site": "beida",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.7110138816074999
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "resource",
+      "confidence": 0.28012341482733555
+    },
+    {
+      "site": "beida",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.48672847913093287
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.32032529177952845
+    },
+    {
+      "site": "beida",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.588868394665128
+    },
+    {
+      "site": "beida",
+      "true": "link",
+      "pred": "resource",
+      "confidence": 0.31411857746894
+    },
+    {
+      "site": "beida",
+      "true": "link",
+      "pred": "resource",
+      "confidence": 0.2844610303369488
+    },
+    {
+      "site": "beida",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.4325347246783082
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.3128688381549082
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.28078421416054694
+    },
+    {
+      "site": "beida",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.2776874910616921
+    },
+    {
+      "site": "beida",
+      "true": "service",
+      "pred": "resource",
+      "confidence": 0.37785793062424367
+    },
+    {
+      "site": "shanghai",
+      "true": "link",
+      "pred": "firewall",
+      "confidence": 0.23754071438609486
+    },
+    {
+      "site": "shanghai",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.37970286883780807
+    },
+    {
+      "site": "shanghai",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.3443099317086542
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5600006611951054
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.3569502431042377
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.7113092243493793
+    },
+    {
+      "site": "shanghai",
+      "true": "firewall",
+      "pred": "service",
+      "confidence": 0.2515187867758322
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.3395234543243105
+    },
+    {
+      "site": "shanghai",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.6151818977187576
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5893835932801923
+    },
+    {
+      "site": "shanghai",
+      "true": "routing",
+      "pred": "routing",
+      "confidence": 0.6851173120313808
+    },
+    {
+      "site": "shanghai",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.4001027524106038
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.36426715856529523
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "firewall",
+      "confidence": 0.2825104396103398
+    },
+    {
+      "site": "shanghai",
+      "true": "firewall",
+      "pred": "resource",
+      "confidence": 0.5531797712554564
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.3690264936214863
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.37289677129758336
+    },
+    {
+      "site": "shanghai",
+      "true": "service",
+      "pred": "service",
+      "confidence": 0.30065232012467696
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "firewall",
+      "confidence": 0.26353091113678234
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.62111572145201
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "resource",
+      "confidence": 0.5386482407795904
+    },
+    {
+      "site": "shanghai",
+      "true": "resource",
+      "pred": "firewall",
+      "confidence": 0.3009424632126702
+    },
+    {
+      "site": "shanghai",
+      "true": "link",
+      "pred": "service",
+      "confidence": 0.3743067430200247
+    }
+  ]
+}
