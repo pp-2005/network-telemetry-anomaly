@@ -1,9 +1,10 @@
 """Shared paths and project constants."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("NTAD_ROOT", Path(__file__).resolve().parents[2]))
 DATA_DIR = ROOT / "data"
 REFERENCE_DIR = DATA_DIR / "reference"
 EXT_DIR = DATA_DIR / "ext"

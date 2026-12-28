@@ -40,6 +40,8 @@
 - [ ] RAG/LLM summary grounded in top signals, topology metadata and labelled runbooks, with citation faithfulness checks.
 - [ ] Human-in-the-loop evaluation of alert explanations by network engineers.
 
+- [x] Docker image build + API smoke test (health, model, score) — fixed NTAD_ROOT path and pinned sklearn/numpy versions; see `docs/DEPLOYMENT_VERIFICATION.md`.
+
 ## Open questions / caveats
 - Upstream benchmark repository has no explicit LICENSE file; clarify terms before any redistribution or commercial use.
 - Raw data is large (~6.8 GB extracted for Phase 1 training features); keep it outside cloud-synced folders and outside git.
